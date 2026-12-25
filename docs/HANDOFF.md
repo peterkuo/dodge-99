@@ -47,3 +47,9 @@ node tools/preview.mjs
 ## 已知限制與下一步
 - 純靜態前端無雲端排行榜，以 Daily Seed 分享連結實現零上傳公平競技。
 - 下一步：待 17:08:30 冷卻解除後執行 `gh repo create peterkuo/dodge-99 --public --source=. --remote=origin --push`、啟用 Pages、線上驗收並補登 Local 與 `webApps`（可採 `--sync --queue` 投遞箱模式）。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/dodge-99](https://github.com/peterkuo/dodge-99)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/dodge-99/](https://peterkuo.github.io/dodge-99/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `31fb8f251d94d26dd745266b55883d1e608db139`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
