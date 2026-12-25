@@ -2,7 +2,8 @@
 
 // Adapt this guard when replacing the counter. Preserve any work in progress.
 function canApplyUpdate() {
-  return count === 0;
+  if (typeof isGameBusy === 'function') return !isGameBusy();
+  return typeof count === 'undefined' || count === 0;
 }
 
 const installedMode = navigator.standalone === true ||
