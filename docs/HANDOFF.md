@@ -29,8 +29,14 @@ node tools/preview.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`https://github.com/peterkuo/dodge-99`（公開、`main` 根目錄）
-- 正式網址：`https://peterkuo.github.io/dodge-99/`
+- 本機分支與提交：`main` @ `25c54b19f1e5257916a390e5bab1405ea858c7df`（`v001` 已提交，無未驗收程式碼修改）。
+- 預定儲存庫：`https://github.com/peterkuo/dodge-99`（公開、`main` 根目錄，尚未建立）
+- 預定正式網址：`https://peterkuo.github.io/dodge-99/`
+- 發布阻礙與恢復條件：2026-12-25 16:42 嘗試 `gh repo create` 時觸發 GitHub `createRepository` 次要速率限制（`gh-throttle.mjs` 顯示冷卻至 `2026-12-25T09:08:29.923Z`，台灣時間 **17:08:30**）。待冷卻解除後沿用已驗收的 `v001` 直接建倉、推送 `main`、啟用 Pages、驗收正式站並同步兩份清單（`webApps` 與 Local）。
+
+## 本機預覽與實機測試
+- 獨立區網預覽已啟動並實測回傳 `HTTP 200 OK`：`http://192.168.1.25:4429/`（指令：`node tools/preview.mjs --lan 192.168.1.25 4429`）。
+- Local 共用清單（`http://192.168.1.25:4417/`）當時因 `@catalog` 鎖忙線尚未寫入 `dodge-99`，將於補推 GH 時一併補登與刷新。
 
 ## 已測項目與結果、實機待測項目
 - `node --test tools/verify.mjs`：19/19 PASS（0 fail, 0 skip），涵蓋 18 語系、離線單檔、雙快取隔離、GoatCounter 隱私隔離、歷史版本封存檢查與零孤兒互動控件。
@@ -40,3 +46,4 @@ node tools/preview.mjs
 
 ## 已知限制與下一步
 - 純靜態前端無雲端排行榜，以 Daily Seed 分享連結實現零上傳公平競技。
+- 下一步：待 17:08:30 冷卻解除後執行 `gh repo create peterkuo/dodge-99 --public --source=. --remote=origin --push`、啟用 Pages、線上驗收並補登 Local 與 `webApps`（可採 `--sync --queue` 投遞箱模式）。

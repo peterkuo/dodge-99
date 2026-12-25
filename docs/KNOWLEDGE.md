@@ -10,8 +10,10 @@
 - **為什麼遊戲場鎖定 `4:5` 邏輯比例（`400×500`）？** 避免寬螢幕電腦玩家多出逃生空間導致不公平，同時在直向手機上天然騰出下方 20%–25% 作為不遮畫面的拇指拖曳區。
 
 ## ⭐ 核心決策與踩坑解法
-- `tools/verify.mjs` 嚴格檢查 `offline.html` 不可含外部 `href`/`src`；加入 R042 說明底部 `id="otherApps"` 指向公開清單時，需同步於 `verify.mjs` 放行該明確連結。
+- `tools/verify.mjs` 與 `tools/history.mjs` 嚴格檢查 `offline.html` 不可含外部 `href`/`src`；加入 R042 說明底部 `id="otherApps"` 指向公開清單時，需同步於兩份工具檔放行該明確連結。
+- `app.js` 的全域錯誤自救按鈕不可呼叫 `location.reload()`，否則 `verify.mjs` 離線單檔安全檢查會攔截；改為清損毀 state 並重置為 `ready` 狀態，正式站與離線檔皆安全可用。
 - `site.js` 的 `canApplyUpdate()` 需保留對 `verify.mjs` 測試用全域 `count` 的相容，同時優先呼叫 `isGameBusy()` 防止遊戲進行中觸發重載。
+- 共用清單 `catalog.mjs --add` 遇 `@catalog` 鎖忙線逾時時，可直接用專案內建 `node tools/preview.mjs --lan <IP> <port>` 獨立提供已驗證 `200 OK` 的手機區網預覽。
 
 ## 📥 近期收件區
-- 2026-12-25：完成 v001 首版實作、18 語系、圖示與自動化驗收。
+- 2026-12-25：完成 v001 首版實作、18 語系、圖示、自動化驗收與本機 Git 提交（`25c54b1`）；GitHub 建倉受次要速率限制冷卻至 17:08:30 待補推。
