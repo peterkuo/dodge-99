@@ -53,3 +53,12 @@ node tools/preview.mjs
 - **正式網址 / Pages**：[https://peterkuo.github.io/dodge-99/](https://peterkuo.github.io/dodge-99/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `31fb8f251d94d26dd745266b55883d1e608db139`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## v002 評審修繕紀錄（2026-12-26）
+- **修繕依據**：依 `docs/REVIEW.md` 完成關鍵 Bug 與 Top 3 升級並升版至 `v002`（同步重建 `offline.html`）。
+- **核心修復**：
+  1. 修正 `.arena-wrap` 寬高比計算（`width: min(100%, calc(min(58dvh, 540px) * 0.8))`／桌機 `74dvh`），根治筆電常見視窗高度下 `4:5` 畫布橫向拉寬變形；並調降手機 `--top-gap` 與縮窄 `<=480px` 語系選單，確保 `375×667` 不捲動且標題＋版號單列不換行。
+  2. 實戰（`gameState === 'playing'`）嚴格鎖定 `#modeToggleMobile`／`#modeDailySide`／`#modeFreeSide` 防誤觸歸零，並將 `#pauseBtn`、`.pill-btn`、`.seg-btn` 統一補齊至 `>=44×44px` 觸控熱區。
+  3. 死亡 2 秒軌跡改為依真實 `elapsed` 計算 `2.0s` 時間窗（120Hz/240Hz 不縮水）；`mouseFollow` 改為出界座標 `clamp` 至 `[0, W] / [0, H]` 且鍵盤移動時立即清除 `mouseTarget`；新增 `R` 鍵快速重開、Free 模式結算「重打同種子」按鈕、手機於 `#touchPad` 拖曳直開，以及 `popover="manual"` Top Layer Toast（R098）。
+  4. `Share Result` 改為附帶純數值挑戰目標 `#seed=...&target=XX.XX`（開局與側欄顯示目標秒數、超越時音效＋提示），並移除桌機右側欄重複的 `#shareSideBtn`；同步補齊 18 語系 4 個新鍵值。
+- **驗證結果**：`node --test tools/verify.mjs`（19/19 PASS）、`stability-lint.mjs`（0 error / 0 warn）、`stability-smoke.mjs`（5/5 gates PASS）。

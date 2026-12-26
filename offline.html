@@ -26,7 +26,7 @@
   --pad-bg: #15191f;
   --radius: 12px;
   --tap-min: 44px;
-  --top-gap: 40px;
+  --top-gap: 20px;
   font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
   background: var(--bg);
@@ -48,10 +48,10 @@
 }
 
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 6svh, 72px); }
+  :root { --top-gap: clamp(16px, 3.5svh, 48px); }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px; }
+  :root { --top-gap: 14px; }
 }
 @media (min-width: 860px) {
   :root { --top-gap: 14px; }
@@ -71,7 +71,7 @@ html, body {
 body {
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
            max(12px, env(safe-area-inset-right, 0px))
-           max(16px, env(safe-area-inset-bottom, 0px))
+           max(12px, env(safe-area-inset-bottom, 0px))
            max(12px, env(safe-area-inset-left, 0px));
   min-height: 100vh;
   min-height: 100dvh;
@@ -126,7 +126,7 @@ body {
   align-items: baseline;
   gap: 8px;
   min-width: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 #appTitle {
@@ -134,6 +134,8 @@ body {
   font-weight: 700;
   letter-spacing: -0.01em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ver-meta {
@@ -187,6 +189,21 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   white-space: nowrap;
   font-size: 0.9rem;
   padding-inline: 8px;
+}
+
+@media (max-width: 480px) {
+  .top-bar { gap: 6px; }
+  .brand-group { gap: 5px; }
+  #appTitle { font-size: 0.96rem; }
+  .ver-meta { font-size: 0.72rem; }
+  .top-actions { gap: 4px; }
+  #language {
+    min-width: var(--tap-min);
+    width: 74px;
+    max-width: 82px;
+    font-size: 0.78rem;
+    padding-inline: 4px;
+  }
 }
 
 .workspace {
@@ -270,7 +287,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: var(--tap-min);
   padding: 4px 10px;
   font-size: 0.82rem;
   border-radius: 999px;
@@ -278,21 +295,24 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   border: 1px solid var(--line);
   white-space: nowrap;
 }
+.pill-btn:disabled {
+  opacity: 0.68;
+}
 
 .pause-btn {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  min-height: 38px;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   flex-shrink: 0;
 }
 .pause-btn[hidden] { display: none; }
 
 .arena-wrap {
   position: relative;
-  width: 100%;
+  width: min(100%, calc(min(58dvh, 540px) * 0.8));
   aspect-ratio: 4 / 5;
-  max-height: min(62dvh, 560px);
+  max-height: min(58dvh, 540px);
   margin-inline: auto;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -467,7 +487,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .touch-pad {
   flex: 1;
-  min-height: 82px;
+  min-height: 72px;
   border: 1px dashed var(--line);
   border-radius: 14px;
   background: var(--pad-bg);
@@ -522,7 +542,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .seg-btn {
-  min-height: 40px;
+  min-height: var(--tap-min);
   font-size: 0.88rem;
   font-weight: 600;
   padding: 6px 8px;
@@ -581,6 +601,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   bottom: max(22px, env(safe-area-inset-bottom, 0px) + 12px);
   left: 50%;
   transform: translateX(-50%);
@@ -615,6 +638,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     display: none;
   }
   .arena-wrap {
+    width: min(100%, calc(min(74dvh, 580px) * 0.8));
     max-height: min(74dvh, 580px);
   }
   .touch-pad {
@@ -830,6 +854,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
             <li data-text="ctrlKeyboard">Arrows / WASD to move</li>
             <li data-text="ctrlMouse">Hold left click to drag</li>
             <li data-text="ctrlSpace">Space / Enter to restart</li>
+            <li data-text="ctrlRestart">R to quick restart</li>
             <li data-text="ctrlPause">P to pause</li>
           </ul>
         </section>
@@ -910,6 +935,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
                 </svg>
                 <span data-text="shareResult">Share Result</span>
               </button>
+              <button id="sameSeedBtn" type="button" class="ghost-btn" data-text="sameSeedBtn" hidden>Same Seed</button>
               <button id="switchModeOverBtn" type="button" class="ghost-btn" data-text="switchToFree">Free Mode</button>
             </div>
           </div>
@@ -939,22 +965,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           </div>
           <div id="goalSide" class="goal-caption mono" dir="ltr">0%</div>
         </section>
-
-        <section class="card">
-          <button id="shareSideBtn" type="button" class="ghost-btn full-w">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
-              <path d="M16 6l-4-4-4 4"></path>
-              <path d="M12 2v13"></path>
-            </svg>
-            <span data-text="shareChallenge">Share Challenge</span>
-          </button>
-        </section>
       </aside>
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
@@ -1030,7 +1045,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1131,7 +1146,11 @@ const messages = {
     "cleared99Toast": "99.00s Cleared! Overclock engaged.",
     "copiedToast": "Copied to clipboard.",
     "shareChallengeText": "Dodge 99 · Try this exact barrage (#{seed}) — can you survive 99s?",
-    "shareResultText": "Dodge 99 (#{seed}) · Survived {time} · {rank} · Graze {graze}"
+    "shareResultText": "Dodge 99 (#{seed}) · Survived {time} · {rank} · Graze {graze}",
+    "ctrlRestart": "R to quick restart",
+    "sameSeedBtn": "Same Seed",
+    "targetLabel": "Target",
+    "targetBeatenToast": "Target {time} beaten!"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1228,7 +1247,11 @@ const messages = {
     "cleared99Toast": "達成 99.00 秒特訓結業！進入超頻無盡。",
     "copiedToast": "已複製到剪貼簿。",
     "shareChallengeText": "極限閃避 99 · 同套彈幕挑戰（#{seed}），你能撐過 99 秒嗎？",
-    "shareResultText": "極限閃避 99（#{seed}）· 存活 {time} · {rank} · 擦彈 {graze}"
+    "shareResultText": "極限閃避 99（#{seed}）· 存活 {time} · {rank} · 擦彈 {graze}",
+    "ctrlRestart": "R 鍵一鍵重開",
+    "sameSeedBtn": "重打同種子",
+    "targetLabel": "目標",
+    "targetBeatenToast": "已超越挑戰目標 {time}！"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1325,7 +1348,11 @@ const messages = {
     "cleared99Toast": "达成 99.00 秒通关！进入超频无尽。",
     "copiedToast": "已复制到剪贴板。",
     "shareChallengeText": "极限闪避 99 · 同套弹幕挑战 (#{seed})，你能撑过 99 秒吗？",
-    "shareResultText": "极限闪避 99 (#{seed}) · 存活 {time} · {rank} · 擦弹 {graze}"
+    "shareResultText": "极限闪避 99 (#{seed}) · 存活 {time} · {rank} · 擦弹 {graze}",
+    "ctrlRestart": "R 键一键重开",
+    "sameSeedBtn": "重打同种子",
+    "targetLabel": "目标",
+    "targetBeatenToast": "已超越挑战目标 {time}！"
   },
   "ja": {
     "name": "日本語",
@@ -1422,7 +1449,11 @@ const messages = {
     "cleared99Toast": "99.00秒達成！オーバークロック開始。",
     "copiedToast": "クリップボードにコピーしました。",
     "shareChallengeText": "ドッジ 99 · 同一弾幕 (#{seed}) で99秒生き残れる？",
-    "shareResultText": "ドッジ 99 (#{seed}) · 生存 {time} · {rank} · グレイズ {graze}"
+    "shareResultText": "ドッジ 99 (#{seed}) · 生存 {time} · {rank} · グレイズ {graze}",
+    "ctrlRestart": "R キーで即リスタート",
+    "sameSeedBtn": "同じシードで再戦",
+    "targetLabel": "目標",
+    "targetBeatenToast": "目標 {time} を突破！"
   },
   "ko": {
     "name": "한국어",
@@ -1519,7 +1550,11 @@ const messages = {
     "cleared99Toast": "99.00초 달성! 오버클럭 시작.",
     "copiedToast": "클립보드에 복사되었습니다.",
     "shareChallengeText": "닷지 99 · 같은 탄막 (#{seed}) 에서 99초 버틸 수 있나요?",
-    "shareResultText": "닷지 99 (#{seed}) · 생존 {time} · {rank} · 스침 {graze}"
+    "shareResultText": "닷지 99 (#{seed}) · 생존 {time} · {rank} · 스침 {graze}",
+    "ctrlRestart": "R 키로 즉시 재시작",
+    "sameSeedBtn": "같은 시드 재도전",
+    "targetLabel": "목표",
+    "targetBeatenToast": "목표 {time} 돌파!"
   },
   "es": {
     "name": "Español",
@@ -1616,7 +1651,11 @@ const messages = {
     "cleared99Toast": "¡99.00 s superados! Overclock activo.",
     "copiedToast": "Copiado al portapapeles.",
     "shareChallengeText": "Esquiva 99 · Prueba esta semilla (#{seed}): ¿aguantas 99 s?",
-    "shareResultText": "Esquiva 99 (#{seed}) · {time} · {rank} · Roce {graze}"
+    "shareResultText": "Esquiva 99 (#{seed}) · {time} · {rank} · Roce {graze}",
+    "ctrlRestart": "R para reinicio rápido",
+    "sameSeedBtn": "Misma semilla",
+    "targetLabel": "Meta",
+    "targetBeatenToast": "¡Meta {time} superada!"
   },
   "pt": {
     "name": "Português",
@@ -1713,7 +1752,11 @@ const messages = {
     "cleared99Toast": "99.00 s concluídos! Overclock ativado.",
     "copiedToast": "Copiado para a área de transferência.",
     "shareChallengeText": "Desvio 99 · Tente esta semente (#{seed}): aguenta 99 s?",
-    "shareResultText": "Desvio 99 (#{seed}) · {time} · {rank} · Raspão {graze}"
+    "shareResultText": "Desvio 99 (#{seed}) · {time} · {rank} · Raspão {graze}",
+    "ctrlRestart": "R para reiniciar rápido",
+    "sameSeedBtn": "Mesma semente",
+    "targetLabel": "Meta",
+    "targetBeatenToast": "Meta {time} superada!"
   },
   "fr": {
     "name": "Français",
@@ -1810,7 +1853,11 @@ const messages = {
     "cleared99Toast": "99.00 s réussis ! Mode Overclock.",
     "copiedToast": "Copié dans le presse-papiers.",
     "shareChallengeText": "Esquive 99 · Même graine (#{seed}) — tiendrez-vous 99 s ?",
-    "shareResultText": "Esquive 99 (#{seed}) · {time} · {rank} · Frôlement {graze}"
+    "shareResultText": "Esquive 99 (#{seed}) · {time} · {rank} · Frôlement {graze}",
+    "ctrlRestart": "R pour redémarrer vite",
+    "sameSeedBtn": "Même graine",
+    "targetLabel": "Cible",
+    "targetBeatenToast": "Cible {time} battue !"
   },
   "de": {
     "name": "Deutsch",
@@ -1907,7 +1954,11 @@ const messages = {
     "cleared99Toast": "99.00 s geschafft! Overclock aktiv.",
     "copiedToast": "In die Zwischenablage kopiert.",
     "shareChallengeText": "Ausweich 99 · Gleicher Seed (#{seed}) — schaffst du 99 s?",
-    "shareResultText": "Ausweich 99 (#{seed}) · {time} · {rank} · Streifer {graze}"
+    "shareResultText": "Ausweich 99 (#{seed}) · {time} · {rank} · Streifer {graze}",
+    "ctrlRestart": "R für Schnellneustart",
+    "sameSeedBtn": "Gleicher Seed",
+    "targetLabel": "Ziel",
+    "targetBeatenToast": "Ziel {time} geschlagen!"
   },
   "it": {
     "name": "Italiano",
@@ -2004,7 +2055,11 @@ const messages = {
     "cleared99Toast": "99.00 s superati! Overclock attivo.",
     "copiedToast": "Copiato negli appunti.",
     "shareChallengeText": "Schiva 99 · Prova questo seme (#{seed}): resisti 99 s?",
-    "shareResultText": "Schiva 99 (#{seed}) · {time} · {rank} · Sfioro {graze}"
+    "shareResultText": "Schiva 99 (#{seed}) · {time} · {rank} · Sfioro {graze}",
+    "ctrlRestart": "R per riavvio rapido",
+    "sameSeedBtn": "Stesso seed",
+    "targetLabel": "Obiettivo",
+    "targetBeatenToast": "Obiettivo {time} battuto!"
   },
   "ru": {
     "name": "Русский",
@@ -2101,7 +2156,11 @@ const messages = {
     "cleared99Toast": "99.00 с пройдено! Включён Оверклок.",
     "copiedToast": "Скопировано в буфер.",
     "shareChallengeText": "Уворот 99 · Сид #{seed} — выдержишь 99 с?",
-    "shareResultText": "Уворот 99 (#{seed}) · {time} · {rank} · Впритык {graze}"
+    "shareResultText": "Уворот 99 (#{seed}) · {time} · {rank} · Впритык {graze}",
+    "ctrlRestart": "R — быстрый рестарт",
+    "sameSeedBtn": "Тот же сид",
+    "targetLabel": "Цель",
+    "targetBeatenToast": "Цель {time} побита!"
   },
   "tr": {
     "name": "Türkçe",
@@ -2198,7 +2257,11 @@ const messages = {
     "cleared99Toast": "99.00 sn geçildi! Overclock açıldı.",
     "copiedToast": "Panoya kopyalandı.",
     "shareChallengeText": "Kaçış 99 · Aynı düzen (#{seed}) — 99 sn dayanabilir misin?",
-    "shareResultText": "Kaçış 99 (#{seed}) · {time} · {rank} · Sıyırma {graze}"
+    "shareResultText": "Kaçış 99 (#{seed}) · {time} · {rank} · Sıyırma {graze}",
+    "ctrlRestart": "Hızlı yeniden başlatma: R",
+    "sameSeedBtn": "Aynı tohum",
+    "targetLabel": "Hedef",
+    "targetBeatenToast": "{time} hedefi geçildi!"
   },
   "ar": {
     "name": "العربية",
@@ -2295,7 +2358,11 @@ const messages = {
     "cleared99Toast": "تم اجتياز 99.00 ث! الوضع الفائق نشط.",
     "copiedToast": "تم النسخ إلى الحافظة.",
     "shareChallengeText": "مراوغة 99 · جرب نفس التحدي (#{seed}) — هل تصمد 99 ثانية؟",
-    "shareResultText": "مراوغة 99 (#{seed}) · {time} · {rank} · مرور قريب {graze}"
+    "shareResultText": "مراوغة 99 (#{seed}) · {time} · {rank} · مرور قريب {graze}",
+    "ctrlRestart": "R لإعادة البدء بسرعة",
+    "sameSeedBtn": "نفس البذرة",
+    "targetLabel": "الهدف",
+    "targetBeatenToast": "تم تجاوز الهدف {time}!"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2392,7 +2459,11 @@ const messages = {
     "cleared99Toast": "99.00s पूर्ण! ओवरक्लॉक शुरू।",
     "copiedToast": "क्लिपबोर्ड पर कॉपी हुआ।",
     "shareChallengeText": "डॉज 99 · इसी सीड (#{seed}) पर 99 सेकंड टिक सकते हो?",
-    "shareResultText": "डॉज 99 (#{seed}) · {time} · {rank} · बचाव {graze}"
+    "shareResultText": "डॉज 99 (#{seed}) · {time} · {rank} · बचाव {graze}",
+    "ctrlRestart": "तुरंत रीस्टार्ट के लिए R",
+    "sameSeedBtn": "वही सीड",
+    "targetLabel": "लक्ष्य",
+    "targetBeatenToast": "लक्ष्य {time} पार!"
   },
   "bn": {
     "name": "বাংলা",
@@ -2489,7 +2560,11 @@ const messages = {
     "cleared99Toast": "99.00s সম্পন্ন! ওভারক্লক চালু।",
     "copiedToast": "ক্লিপবোর্ডে কপি হয়েছে।",
     "shareChallengeText": "ডজ 99 · এই সিডে (#{seed}) ৯৯ সেকেন্ড টিকতে পারবে?",
-    "shareResultText": "ডজ 99 (#{seed}) · {time} · {rank} · বাঁচা {graze}"
+    "shareResultText": "ডজ 99 (#{seed}) · {time} · {rank} · বাঁচা {graze}",
+    "ctrlRestart": "দ্রুত রিস্টার্ট করতে R",
+    "sameSeedBtn": "একই সিড",
+    "targetLabel": "লক্ষ্য",
+    "targetBeatenToast": "লক্ষ্য {time} অতিক্রান্ত!"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2586,7 +2661,11 @@ const messages = {
     "cleared99Toast": "99.00 dtk lulus! Overclock aktif.",
     "copiedToast": "Disalin ke papan klip.",
     "shareChallengeText": "Hindar 99 · Coba seed ini (#{seed}) — sanggup 99 detik?",
-    "shareResultText": "Hindar 99 (#{seed}) · {time} · {rank} · Serempet {graze}"
+    "shareResultText": "Hindar 99 (#{seed}) · {time} · {rank} · Serempet {graze}",
+    "ctrlRestart": "R untuk mulai ulang cepat",
+    "sameSeedBtn": "Seed yang sama",
+    "targetLabel": "Target",
+    "targetBeatenToast": "Target {time} terlampaui!"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2683,7 +2762,11 @@ const messages = {
     "cleared99Toast": "Đã vượt 99.00s! Kích hoạt Overclock.",
     "copiedToast": "Đã sao chép vào bộ nhớ tạm.",
     "shareChallengeText": "Né Đạn 99 · Thử mã này (#{seed}) — bạn trụ nổi 99 giây không?",
-    "shareResultText": "Né Đạn 99 (#{seed}) · {time} · {rank} · Sượt {graze}"
+    "shareResultText": "Né Đạn 99 (#{seed}) · {time} · {rank} · Sượt {graze}",
+    "ctrlRestart": "Phím R để chơi lại nhanh",
+    "sameSeedBtn": "Cùng seed",
+    "targetLabel": "Mục tiêu",
+    "targetBeatenToast": "Đã vượt mục tiêu {time}!"
   },
   "th": {
     "name": "ไทย",
@@ -2780,7 +2863,11 @@ const messages = {
     "cleared99Toast": "ผ่าน 99.00 วินาที! เข้าสู่โหมด Overclock",
     "copiedToast": "คัดลอกแล้ว",
     "shareChallengeText": "หลบกระสุน 99 · ลองซี้ดนี้ (#{seed}) — อยู่รอดครบ 99 วิไหม?",
-    "shareResultText": "หลบกระสุน 99 (#{seed}) · {time} · {rank} · เฉียด {graze}"
+    "shareResultText": "หลบกระสุน 99 (#{seed}) · {time} · {rank} · เฉียด {graze}",
+    "ctrlRestart": "กด R เพื่อเริ่มใหม่ทันที",
+    "sameSeedBtn": "เล่นซี้ดเดิม",
+    "targetLabel": "เป้าหมาย",
+    "targetBeatenToast": "ทำลายเป้า {time} แล้ว!"
   }
 };
 
@@ -2943,15 +3030,23 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     });
   }
 
-  // Toast helper (non-layout-shifting, auto-hide 1.8s)
+  // Toast helper (Top Layer popover when supported, non-layout-shifting, auto-hide 1.8s)
   let toastTimer = null;
   function showToast(msg) {
     const node = el('toast');
     if (!node) return;
     node.textContent = msg;
     node.hidden = false;
+    if (typeof node.showPopover === 'function') {
+      try { node.showPopover(); } catch {}
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { node.hidden = true; }, 1800);
+    toastTimer = setTimeout(() => {
+      if (typeof node.hidePopover === 'function') {
+        try { node.hidePopover(); } catch {}
+      }
+      node.hidden = true;
+    }, 1800);
   }
 
   // Deterministic PRNG (Mulberry32 + FNV-1a string hash)
@@ -2990,14 +3085,18 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     return cleaned || null;
   }
 
-  // Parse URL hash parameters (#seed=..., #mode=daily|free)
+  // Parse URL hash parameters (#seed=..., #mode=daily|free, #target=XX.XX)
   function parseHashParams() {
     const raw = location.hash ? location.hash.slice(1) : '';
     if (!raw) return {};
     const params = new URLSearchParams(raw);
     const seed = sanitizeSeed(params.get('seed'));
     const mode = params.get('mode') === 'free' ? 'free' : params.get('mode') === 'daily' ? 'daily' : null;
-    return { seed, mode };
+    const rawTarget = Number(params.get('target'));
+    const target = Number.isFinite(rawTarget) && rawTarget > 0 && rawTarget <= 9999
+      ? Math.round(rawTarget * 100) / 100
+      : null;
+    return { seed, mode, target };
   }
 
   // Web Audio synthesizer (strictly on-demand short tones, zero silent keep-alive audio)
@@ -3049,7 +3148,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   const PLAYER_GRAZE_R = 20;
   const MAX_SPEED = 315; // Logical units per second (shared cap across keyboard, mouse & touch)
   const DEATH_COOLDOWN = 0.35; // Seconds before retry accepts input to prevent accidental restart
-  const TRAIL_MAX = 120; // ~2 seconds at 60fps for death replay
+  const TRAIL_WINDOW = 2.0; // Real-time 2.0s window for death replay across all refresh rates
 
   const canvas = el('arena');
   const ctx = canvas.getContext('2d');
@@ -3065,6 +3164,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   let phaseLevel = 1;
   let reached99 = false;
   let deathTimer = 0;
+  let challengeTarget = null;
+  let beatTarget = false;
   let rng = mulberry32(hashSeed(activeSeed));
 
   const player = { x: W / 2, y: H * 0.62 };
@@ -3101,6 +3202,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   } else if (hashInit.mode === 'free') {
     mode = 'free';
     activeSeed = randomSeedCode();
+  }
+  if (hashInit.target) {
+    challengeTarget = hashInit.target;
   }
 
   function currentBest() {
@@ -3168,10 +3272,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     const modeName = mode === 'daily' ? tr('modeDaily') : mode === 'custom' ? tr('modeSeed') : tr('modeFree');
     el('modeBadgeText').textContent = modeName;
-    el('readyModeInfo').textContent = `${modeName} · #${activeSeed}`;
+    el('readyModeInfo').textContent = challengeTarget !== null
+      ? `${modeName} · #${activeSeed} · ${tr('targetLabel')} ${formatSec(challengeTarget)}`
+      : `${modeName} · #${activeSeed}`;
 
     el('modeDailySide').classList.toggle('active', mode === 'daily');
     el('modeFreeSide').classList.toggle('active', mode !== 'daily');
+
+    const modeLocked = gameState === 'playing';
+    el('modeToggleMobile').disabled = modeLocked;
+    el('modeDailySide').disabled = modeLocked;
+    el('modeFreeSide').disabled = modeLocked;
 
     const pText = phaseLabel(phaseLevel);
     el('waveSide').textContent = pText;
@@ -3181,7 +3292,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     const pct = Math.min(100, Math.floor((elapsed / 99) * 100));
     el('goalFill').style.width = pct + '%';
-    el('goalSide').textContent = elapsed >= 99 ? '99s+' : pct + '%';
+    const goalBase = elapsed >= 99 ? '99s+' : pct + '%';
+    el('goalSide').textContent = challengeTarget !== null
+      ? `${goalBase} · ${tr('targetLabel')} ${formatSec(challengeTarget)}`
+      : goalBase;
 
     el('pauseBtn').hidden = gameState !== 'playing';
   }
@@ -3197,10 +3311,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     grazeCount = 0;
     phaseLevel = 1;
     reached99 = false;
+    beatTarget = false;
     deathTimer = 0;
     player.x = W / 2;
     player.y = H * 0.62;
-    trail = [{ x: player.x, y: player.y }];
+    trail = [{ x: player.x, y: player.y, t: 0 }];
     bullets = [];
     telegraphs = [];
     sparks = [];
@@ -3215,9 +3330,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     rng = mulberry32(hashSeed(activeSeed));
   }
 
-  function startGame() {
-    if (mode === 'free' && gameState === 'over') {
+  function startGame(keepSeed = false) {
+    if (mode === 'free' && gameState === 'over' && !keepSeed) {
       activeSeed = randomSeedCode();
+      challengeTarget = null;
     }
     resetEntities();
     gameState = 'playing';
@@ -3246,6 +3362,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function switchMode(targetMode) {
+    if (gameState === 'playing') return;
+    challengeTarget = null;
     if (targetMode === 'daily') {
       mode = 'daily';
       activeSeed = todaySeed();
@@ -3253,10 +3371,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       mode = 'free';
       activeSeed = randomSeedCode();
     }
-    if (gameState === 'playing' || gameState === 'paused') {
-      gameState = 'ready';
-      window.count = 0;
-    } else if (gameState === 'over') {
+    if (gameState === 'paused' || gameState === 'over') {
       gameState = 'ready';
       window.count = 0;
     }
@@ -3294,6 +3409,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     el('overTime').textContent = formatSec(elapsed);
     el('overRank').textContent = rankFor(elapsed);
     el('overGraze').textContent = String(grazeCount);
+    el('sameSeedBtn').hidden = mode !== 'free';
     el('switchModeOverBtn').textContent = mode === 'daily' ? tr('switchToFree') : tr('switchToDaily');
     el('retryBtn').disabled = true;
 
@@ -3434,6 +3550,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     if (gameState !== 'playing') return;
 
     elapsed += dt;
+    if (challengeTarget !== null && !beatTarget && elapsed >= challengeTarget) {
+      beatTarget = true;
+      sfxClear99();
+      showToast(tr('targetBeatenToast').replace('{time}', formatSec(challengeTarget)));
+    }
     const newPhase = phaseFor(elapsed);
     if (newPhase !== phaseLevel) {
       phaseLevel = newPhase;
@@ -3558,6 +3679,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       moveY = (ky / len) * maxStep;
       dragPendingX = 0;
       dragPendingY = 0;
+      mouseTarget = null;
     } else if (dragPendingX !== 0 || dragPendingY !== 0) {
       const dist = Math.hypot(dragPendingX, dragPendingY);
       if (dist <= maxStep) {
@@ -3595,14 +3717,16 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       player.y = Math.min(H - pad, Math.max(pad, player.y + sy));
       const hit = checkCollisionsAt(player.x, player.y);
       if (hit) {
-        trail.push({ x: player.x, y: player.y });
+        trail.push({ x: player.x, y: player.y, t: elapsed });
         triggerGameOver(hit, player.x, player.y);
         return;
       }
     }
 
-    trail.push({ x: player.x, y: player.y });
-    if (trail.length > TRAIL_MAX) trail.shift();
+    trail.push({ x: player.x, y: player.y, t: elapsed });
+    while (trail.length > 1 && elapsed - trail[0].t > TRAIL_WINDOW) {
+      trail.shift();
+    }
 
     updateHud();
   }
@@ -3708,7 +3832,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       ctx.save();
       ctx.lineWidth = 2;
       for (let i = 1; i < trail.length; i++) {
-        const alpha = (i / trail.length) * 0.85;
+        const age = Math.max(0, elapsed - trail[i].t);
+        const alpha = Math.max(0.08, (1 - age / TRAIL_WINDOW) * 0.85);
         ctx.strokeStyle = effectiveTheme() === 'light'
           ? `rgba(15, 118, 110, ${alpha.toFixed(2)})`
           : `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
@@ -3835,8 +3960,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   // Pointer Controls: Unified Relative Drag (Touch + Mouse Left-Click)
   function beginDrag(e) {
-    if (gameState !== 'playing') return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (gameState === 'ready' && e.currentTarget === touchPad) {
+      startGame();
+    }
+    if (gameState !== 'playing') return;
     if (activePointerId !== null) return;
     activePointerId = e.pointerId;
     lastPointerX = e.clientX;
@@ -3862,11 +3990,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     } else if (e.pointerType === 'mouse' && saved.mouseFollow) {
       const rect = arenaWrap.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        const lx = ((e.clientX - rect.left) / rect.width) * W;
-        const ly = ((e.clientY - rect.top) / rect.height) * H;
-        if (lx >= 0 && lx <= W && ly >= 0 && ly <= H) {
-          mouseTarget = { x: lx, y: ly };
-        }
+        const lx = Math.min(W, Math.max(0, ((e.clientX - rect.left) / rect.width) * W));
+        const ly = Math.min(H, Math.max(0, ((e.clientY - rect.top) / rect.height) * H));
+        mouseTarget = { x: lx, y: ly };
       }
     }
   }, { passive: true });
@@ -3895,14 +4021,19 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const tag = e.target && e.target.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
 
-    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { keys.up = true; if (gameState === 'playing') e.preventDefault(); }
-    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.down = true; if (gameState === 'playing') e.preventDefault(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; if (gameState === 'playing') e.preventDefault(); }
-    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; if (gameState === 'playing') e.preventDefault(); }
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { keys.up = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
+    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.down = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
     else if (e.key === ' ' || e.key === 'Enter') {
       if (gameState === 'ready') { e.preventDefault(); startGame(); }
       else if (gameState === 'over' && deathTimer <= 0) { e.preventDefault(); startGame(); }
       else if (gameState === 'paused') { e.preventDefault(); resumeGame(); }
+    } else if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (gameState === 'playing' || gameState === 'paused' || (gameState === 'over' && deathTimer <= 0)) {
+        e.preventDefault();
+        startGame();
+      }
     } else if (e.key === 'p' || e.key === 'P') {
       if (gameState === 'playing') pauseGame();
       else if (gameState === 'paused') resumeGame();
@@ -3930,15 +4061,19 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   });
 
   // Share (R053: high-motivation home challenge & result report)
-  function buildShareUrl() {
+  function buildShareUrl(includeScore = false) {
     const base = location.protocol === 'file:'
       ? 'https://peterkuo.github.io/dodge-99/'
       : location.origin + location.pathname;
-    return `${base}#seed=${encodeURIComponent(activeSeed)}`;
+    const seedPart = `seed=${encodeURIComponent(activeSeed)}`;
+    if (includeScore && elapsed > 0) {
+      return `${base}#${seedPart}&target=${elapsed.toFixed(2)}`;
+    }
+    return `${base}#${seedPart}`;
   }
 
   async function sharePayload(includeScore) {
-    const url = buildShareUrl();
+    const url = buildShareUrl(includeScore);
     const title = tr('appTitle');
     const text = includeScore
       ? tr('shareResultText')
@@ -4057,11 +4192,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     if (saved.sound) sfxGraze();
   };
 
-  el('startBtn').onclick = startGame;
+  el('startBtn').onclick = () => startGame();
   el('retryBtn').onclick = () => { if (deathTimer <= 0) startGame(); };
+  el('sameSeedBtn').onclick = () => { if (deathTimer <= 0) startGame(true); };
   el('pauseBtn').onclick = pauseGame;
   el('resumeBtn').onclick = resumeGame;
-  el('restartPausedBtn').onclick = startGame;
+  el('restartPausedBtn').onclick = () => startGame();
 
   el('modeDailySide').onclick = () => switchMode('daily');
   el('modeFreeSide').onclick = () => switchMode('free');
@@ -4069,7 +4205,6 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   el('switchModeOverBtn').onclick = () => switchMode(mode === 'daily' ? 'free' : 'daily');
 
   el('shareHomeBtn').onclick = () => sharePayload(false);
-  el('shareSideBtn').onclick = () => sharePayload(false);
   el('shareResultBtn').onclick = () => sharePayload(true);
 
   // Preferences inside Help dialog

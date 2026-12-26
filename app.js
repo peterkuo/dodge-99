@@ -138,15 +138,23 @@
     });
   }
 
-  // Toast helper (non-layout-shifting, auto-hide 1.8s)
+  // Toast helper (Top Layer popover when supported, non-layout-shifting, auto-hide 1.8s)
   let toastTimer = null;
   function showToast(msg) {
     const node = el('toast');
     if (!node) return;
     node.textContent = msg;
     node.hidden = false;
+    if (typeof node.showPopover === 'function') {
+      try { node.showPopover(); } catch {}
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { node.hidden = true; }, 1800);
+    toastTimer = setTimeout(() => {
+      if (typeof node.hidePopover === 'function') {
+        try { node.hidePopover(); } catch {}
+      }
+      node.hidden = true;
+    }, 1800);
   }
 
   // Deterministic PRNG (Mulberry32 + FNV-1a string hash)
@@ -185,14 +193,18 @@
     return cleaned || null;
   }
 
-  // Parse URL hash parameters (#seed=..., #mode=daily|free)
+  // Parse URL hash parameters (#seed=..., #mode=daily|free, #target=XX.XX)
   function parseHashParams() {
     const raw = location.hash ? location.hash.slice(1) : '';
     if (!raw) return {};
     const params = new URLSearchParams(raw);
     const seed = sanitizeSeed(params.get('seed'));
     const mode = params.get('mode') === 'free' ? 'free' : params.get('mode') === 'daily' ? 'daily' : null;
-    return { seed, mode };
+    const rawTarget = Number(params.get('target'));
+    const target = Number.isFinite(rawTarget) && rawTarget > 0 && rawTarget <= 9999
+      ? Math.round(rawTarget * 100) / 100
+      : null;
+    return { seed, mode, target };
   }
 
   // Web Audio synthesizer (strictly on-demand short tones, zero silent keep-alive audio)
@@ -244,7 +256,7 @@
   const PLAYER_GRAZE_R = 20;
   const MAX_SPEED = 315; // Logical units per second (shared cap across keyboard, mouse & touch)
   const DEATH_COOLDOWN = 0.35; // Seconds before retry accepts input to prevent accidental restart
-  const TRAIL_MAX = 120; // ~2 seconds at 60fps for death replay
+  const TRAIL_WINDOW = 2.0; // Real-time 2.0s window for death replay across all refresh rates
 
   const canvas = el('arena');
   const ctx = canvas.getContext('2d');
@@ -260,6 +272,8 @@
   let phaseLevel = 1;
   let reached99 = false;
   let deathTimer = 0;
+  let challengeTarget = null;
+  let beatTarget = false;
   let rng = mulberry32(hashSeed(activeSeed));
 
   const player = { x: W / 2, y: H * 0.62 };
@@ -296,6 +310,9 @@
   } else if (hashInit.mode === 'free') {
     mode = 'free';
     activeSeed = randomSeedCode();
+  }
+  if (hashInit.target) {
+    challengeTarget = hashInit.target;
   }
 
   function currentBest() {
@@ -363,10 +380,17 @@
 
     const modeName = mode === 'daily' ? tr('modeDaily') : mode === 'custom' ? tr('modeSeed') : tr('modeFree');
     el('modeBadgeText').textContent = modeName;
-    el('readyModeInfo').textContent = `${modeName} · #${activeSeed}`;
+    el('readyModeInfo').textContent = challengeTarget !== null
+      ? `${modeName} · #${activeSeed} · ${tr('targetLabel')} ${formatSec(challengeTarget)}`
+      : `${modeName} · #${activeSeed}`;
 
     el('modeDailySide').classList.toggle('active', mode === 'daily');
     el('modeFreeSide').classList.toggle('active', mode !== 'daily');
+
+    const modeLocked = gameState === 'playing';
+    el('modeToggleMobile').disabled = modeLocked;
+    el('modeDailySide').disabled = modeLocked;
+    el('modeFreeSide').disabled = modeLocked;
 
     const pText = phaseLabel(phaseLevel);
     el('waveSide').textContent = pText;
@@ -376,7 +400,10 @@
 
     const pct = Math.min(100, Math.floor((elapsed / 99) * 100));
     el('goalFill').style.width = pct + '%';
-    el('goalSide').textContent = elapsed >= 99 ? '99s+' : pct + '%';
+    const goalBase = elapsed >= 99 ? '99s+' : pct + '%';
+    el('goalSide').textContent = challengeTarget !== null
+      ? `${goalBase} · ${tr('targetLabel')} ${formatSec(challengeTarget)}`
+      : goalBase;
 
     el('pauseBtn').hidden = gameState !== 'playing';
   }
@@ -392,10 +419,11 @@
     grazeCount = 0;
     phaseLevel = 1;
     reached99 = false;
+    beatTarget = false;
     deathTimer = 0;
     player.x = W / 2;
     player.y = H * 0.62;
-    trail = [{ x: player.x, y: player.y }];
+    trail = [{ x: player.x, y: player.y, t: 0 }];
     bullets = [];
     telegraphs = [];
     sparks = [];
@@ -410,9 +438,10 @@
     rng = mulberry32(hashSeed(activeSeed));
   }
 
-  function startGame() {
-    if (mode === 'free' && gameState === 'over') {
+  function startGame(keepSeed = false) {
+    if (mode === 'free' && gameState === 'over' && !keepSeed) {
       activeSeed = randomSeedCode();
+      challengeTarget = null;
     }
     resetEntities();
     gameState = 'playing';
@@ -441,6 +470,8 @@
   }
 
   function switchMode(targetMode) {
+    if (gameState === 'playing') return;
+    challengeTarget = null;
     if (targetMode === 'daily') {
       mode = 'daily';
       activeSeed = todaySeed();
@@ -448,10 +479,7 @@
       mode = 'free';
       activeSeed = randomSeedCode();
     }
-    if (gameState === 'playing' || gameState === 'paused') {
-      gameState = 'ready';
-      window.count = 0;
-    } else if (gameState === 'over') {
+    if (gameState === 'paused' || gameState === 'over') {
       gameState = 'ready';
       window.count = 0;
     }
@@ -489,6 +517,7 @@
     el('overTime').textContent = formatSec(elapsed);
     el('overRank').textContent = rankFor(elapsed);
     el('overGraze').textContent = String(grazeCount);
+    el('sameSeedBtn').hidden = mode !== 'free';
     el('switchModeOverBtn').textContent = mode === 'daily' ? tr('switchToFree') : tr('switchToDaily');
     el('retryBtn').disabled = true;
 
@@ -629,6 +658,11 @@
     if (gameState !== 'playing') return;
 
     elapsed += dt;
+    if (challengeTarget !== null && !beatTarget && elapsed >= challengeTarget) {
+      beatTarget = true;
+      sfxClear99();
+      showToast(tr('targetBeatenToast').replace('{time}', formatSec(challengeTarget)));
+    }
     const newPhase = phaseFor(elapsed);
     if (newPhase !== phaseLevel) {
       phaseLevel = newPhase;
@@ -753,6 +787,7 @@
       moveY = (ky / len) * maxStep;
       dragPendingX = 0;
       dragPendingY = 0;
+      mouseTarget = null;
     } else if (dragPendingX !== 0 || dragPendingY !== 0) {
       const dist = Math.hypot(dragPendingX, dragPendingY);
       if (dist <= maxStep) {
@@ -790,14 +825,16 @@
       player.y = Math.min(H - pad, Math.max(pad, player.y + sy));
       const hit = checkCollisionsAt(player.x, player.y);
       if (hit) {
-        trail.push({ x: player.x, y: player.y });
+        trail.push({ x: player.x, y: player.y, t: elapsed });
         triggerGameOver(hit, player.x, player.y);
         return;
       }
     }
 
-    trail.push({ x: player.x, y: player.y });
-    if (trail.length > TRAIL_MAX) trail.shift();
+    trail.push({ x: player.x, y: player.y, t: elapsed });
+    while (trail.length > 1 && elapsed - trail[0].t > TRAIL_WINDOW) {
+      trail.shift();
+    }
 
     updateHud();
   }
@@ -903,7 +940,8 @@
       ctx.save();
       ctx.lineWidth = 2;
       for (let i = 1; i < trail.length; i++) {
-        const alpha = (i / trail.length) * 0.85;
+        const age = Math.max(0, elapsed - trail[i].t);
+        const alpha = Math.max(0.08, (1 - age / TRAIL_WINDOW) * 0.85);
         ctx.strokeStyle = effectiveTheme() === 'light'
           ? `rgba(15, 118, 110, ${alpha.toFixed(2)})`
           : `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
@@ -1030,8 +1068,11 @@
 
   // Pointer Controls: Unified Relative Drag (Touch + Mouse Left-Click)
   function beginDrag(e) {
-    if (gameState !== 'playing') return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (gameState === 'ready' && e.currentTarget === touchPad) {
+      startGame();
+    }
+    if (gameState !== 'playing') return;
     if (activePointerId !== null) return;
     activePointerId = e.pointerId;
     lastPointerX = e.clientX;
@@ -1057,11 +1098,9 @@
     } else if (e.pointerType === 'mouse' && saved.mouseFollow) {
       const rect = arenaWrap.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        const lx = ((e.clientX - rect.left) / rect.width) * W;
-        const ly = ((e.clientY - rect.top) / rect.height) * H;
-        if (lx >= 0 && lx <= W && ly >= 0 && ly <= H) {
-          mouseTarget = { x: lx, y: ly };
-        }
+        const lx = Math.min(W, Math.max(0, ((e.clientX - rect.left) / rect.width) * W));
+        const ly = Math.min(H, Math.max(0, ((e.clientY - rect.top) / rect.height) * H));
+        mouseTarget = { x: lx, y: ly };
       }
     }
   }, { passive: true });
@@ -1090,14 +1129,19 @@
     const tag = e.target && e.target.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
 
-    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { keys.up = true; if (gameState === 'playing') e.preventDefault(); }
-    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.down = true; if (gameState === 'playing') e.preventDefault(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; if (gameState === 'playing') e.preventDefault(); }
-    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; if (gameState === 'playing') e.preventDefault(); }
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { keys.up = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
+    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.down = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
     else if (e.key === ' ' || e.key === 'Enter') {
       if (gameState === 'ready') { e.preventDefault(); startGame(); }
       else if (gameState === 'over' && deathTimer <= 0) { e.preventDefault(); startGame(); }
       else if (gameState === 'paused') { e.preventDefault(); resumeGame(); }
+    } else if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (gameState === 'playing' || gameState === 'paused' || (gameState === 'over' && deathTimer <= 0)) {
+        e.preventDefault();
+        startGame();
+      }
     } else if (e.key === 'p' || e.key === 'P') {
       if (gameState === 'playing') pauseGame();
       else if (gameState === 'paused') resumeGame();
@@ -1125,15 +1169,19 @@
   });
 
   // Share (R053: high-motivation home challenge & result report)
-  function buildShareUrl() {
+  function buildShareUrl(includeScore = false) {
     const base = location.protocol === 'file:'
       ? 'https://peterkuo.github.io/dodge-99/'
       : location.origin + location.pathname;
-    return `${base}#seed=${encodeURIComponent(activeSeed)}`;
+    const seedPart = `seed=${encodeURIComponent(activeSeed)}`;
+    if (includeScore && elapsed > 0) {
+      return `${base}#${seedPart}&target=${elapsed.toFixed(2)}`;
+    }
+    return `${base}#${seedPart}`;
   }
 
   async function sharePayload(includeScore) {
-    const url = buildShareUrl();
+    const url = buildShareUrl(includeScore);
     const title = tr('appTitle');
     const text = includeScore
       ? tr('shareResultText')
@@ -1252,11 +1300,12 @@
     if (saved.sound) sfxGraze();
   };
 
-  el('startBtn').onclick = startGame;
+  el('startBtn').onclick = () => startGame();
   el('retryBtn').onclick = () => { if (deathTimer <= 0) startGame(); };
+  el('sameSeedBtn').onclick = () => { if (deathTimer <= 0) startGame(true); };
   el('pauseBtn').onclick = pauseGame;
   el('resumeBtn').onclick = resumeGame;
-  el('restartPausedBtn').onclick = startGame;
+  el('restartPausedBtn').onclick = () => startGame();
 
   el('modeDailySide').onclick = () => switchMode('daily');
   el('modeFreeSide').onclick = () => switchMode('free');
@@ -1264,7 +1313,6 @@
   el('switchModeOverBtn').onclick = () => switchMode(mode === 'daily' ? 'free' : 'daily');
 
   el('shareHomeBtn').onclick = () => sharePayload(false);
-  el('shareSideBtn').onclick = () => sharePayload(false);
   el('shareResultBtn').onclick = () => sharePayload(true);
 
   // Preferences inside Help dialog

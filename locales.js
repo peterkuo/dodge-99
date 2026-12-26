@@ -96,7 +96,11 @@ const messages = {
     "cleared99Toast": "99.00s Cleared! Overclock engaged.",
     "copiedToast": "Copied to clipboard.",
     "shareChallengeText": "Dodge 99 · Try this exact barrage (#{seed}) — can you survive 99s?",
-    "shareResultText": "Dodge 99 (#{seed}) · Survived {time} · {rank} · Graze {graze}"
+    "shareResultText": "Dodge 99 (#{seed}) · Survived {time} · {rank} · Graze {graze}",
+    "ctrlRestart": "R to quick restart",
+    "sameSeedBtn": "Same Seed",
+    "targetLabel": "Target",
+    "targetBeatenToast": "Target {time} beaten!"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -193,7 +197,11 @@ const messages = {
     "cleared99Toast": "達成 99.00 秒特訓結業！進入超頻無盡。",
     "copiedToast": "已複製到剪貼簿。",
     "shareChallengeText": "極限閃避 99 · 同套彈幕挑戰（#{seed}），你能撐過 99 秒嗎？",
-    "shareResultText": "極限閃避 99（#{seed}）· 存活 {time} · {rank} · 擦彈 {graze}"
+    "shareResultText": "極限閃避 99（#{seed}）· 存活 {time} · {rank} · 擦彈 {graze}",
+    "ctrlRestart": "R 鍵一鍵重開",
+    "sameSeedBtn": "重打同種子",
+    "targetLabel": "目標",
+    "targetBeatenToast": "已超越挑戰目標 {time}！"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -290,7 +298,11 @@ const messages = {
     "cleared99Toast": "达成 99.00 秒通关！进入超频无尽。",
     "copiedToast": "已复制到剪贴板。",
     "shareChallengeText": "极限闪避 99 · 同套弹幕挑战 (#{seed})，你能撑过 99 秒吗？",
-    "shareResultText": "极限闪避 99 (#{seed}) · 存活 {time} · {rank} · 擦弹 {graze}"
+    "shareResultText": "极限闪避 99 (#{seed}) · 存活 {time} · {rank} · 擦弹 {graze}",
+    "ctrlRestart": "R 键一键重开",
+    "sameSeedBtn": "重打同种子",
+    "targetLabel": "目标",
+    "targetBeatenToast": "已超越挑战目标 {time}！"
   },
   "ja": {
     "name": "日本語",
@@ -387,7 +399,11 @@ const messages = {
     "cleared99Toast": "99.00秒達成！オーバークロック開始。",
     "copiedToast": "クリップボードにコピーしました。",
     "shareChallengeText": "ドッジ 99 · 同一弾幕 (#{seed}) で99秒生き残れる？",
-    "shareResultText": "ドッジ 99 (#{seed}) · 生存 {time} · {rank} · グレイズ {graze}"
+    "shareResultText": "ドッジ 99 (#{seed}) · 生存 {time} · {rank} · グレイズ {graze}",
+    "ctrlRestart": "R キーで即リスタート",
+    "sameSeedBtn": "同じシードで再戦",
+    "targetLabel": "目標",
+    "targetBeatenToast": "目標 {time} を突破！"
   },
   "ko": {
     "name": "한국어",
@@ -484,7 +500,11 @@ const messages = {
     "cleared99Toast": "99.00초 달성! 오버클럭 시작.",
     "copiedToast": "클립보드에 복사되었습니다.",
     "shareChallengeText": "닷지 99 · 같은 탄막 (#{seed}) 에서 99초 버틸 수 있나요?",
-    "shareResultText": "닷지 99 (#{seed}) · 생존 {time} · {rank} · 스침 {graze}"
+    "shareResultText": "닷지 99 (#{seed}) · 생존 {time} · {rank} · 스침 {graze}",
+    "ctrlRestart": "R 키로 즉시 재시작",
+    "sameSeedBtn": "같은 시드 재도전",
+    "targetLabel": "목표",
+    "targetBeatenToast": "목표 {time} 돌파!"
   },
   "es": {
     "name": "Español",
@@ -581,7 +601,11 @@ const messages = {
     "cleared99Toast": "¡99.00 s superados! Overclock activo.",
     "copiedToast": "Copiado al portapapeles.",
     "shareChallengeText": "Esquiva 99 · Prueba esta semilla (#{seed}): ¿aguantas 99 s?",
-    "shareResultText": "Esquiva 99 (#{seed}) · {time} · {rank} · Roce {graze}"
+    "shareResultText": "Esquiva 99 (#{seed}) · {time} · {rank} · Roce {graze}",
+    "ctrlRestart": "R para reinicio rápido",
+    "sameSeedBtn": "Misma semilla",
+    "targetLabel": "Meta",
+    "targetBeatenToast": "¡Meta {time} superada!"
   },
   "pt": {
     "name": "Português",
@@ -678,7 +702,11 @@ const messages = {
     "cleared99Toast": "99.00 s concluídos! Overclock ativado.",
     "copiedToast": "Copiado para a área de transferência.",
     "shareChallengeText": "Desvio 99 · Tente esta semente (#{seed}): aguenta 99 s?",
-    "shareResultText": "Desvio 99 (#{seed}) · {time} · {rank} · Raspão {graze}"
+    "shareResultText": "Desvio 99 (#{seed}) · {time} · {rank} · Raspão {graze}",
+    "ctrlRestart": "R para reiniciar rápido",
+    "sameSeedBtn": "Mesma semente",
+    "targetLabel": "Meta",
+    "targetBeatenToast": "Meta {time} superada!"
   },
   "fr": {
     "name": "Français",
@@ -775,7 +803,11 @@ const messages = {
     "cleared99Toast": "99.00 s réussis ! Mode Overclock.",
     "copiedToast": "Copié dans le presse-papiers.",
     "shareChallengeText": "Esquive 99 · Même graine (#{seed}) — tiendrez-vous 99 s ?",
-    "shareResultText": "Esquive 99 (#{seed}) · {time} · {rank} · Frôlement {graze}"
+    "shareResultText": "Esquive 99 (#{seed}) · {time} · {rank} · Frôlement {graze}",
+    "ctrlRestart": "R pour redémarrer vite",
+    "sameSeedBtn": "Même graine",
+    "targetLabel": "Cible",
+    "targetBeatenToast": "Cible {time} battue !"
   },
   "de": {
     "name": "Deutsch",
@@ -872,7 +904,11 @@ const messages = {
     "cleared99Toast": "99.00 s geschafft! Overclock aktiv.",
     "copiedToast": "In die Zwischenablage kopiert.",
     "shareChallengeText": "Ausweich 99 · Gleicher Seed (#{seed}) — schaffst du 99 s?",
-    "shareResultText": "Ausweich 99 (#{seed}) · {time} · {rank} · Streifer {graze}"
+    "shareResultText": "Ausweich 99 (#{seed}) · {time} · {rank} · Streifer {graze}",
+    "ctrlRestart": "R für Schnellneustart",
+    "sameSeedBtn": "Gleicher Seed",
+    "targetLabel": "Ziel",
+    "targetBeatenToast": "Ziel {time} geschlagen!"
   },
   "it": {
     "name": "Italiano",
@@ -969,7 +1005,11 @@ const messages = {
     "cleared99Toast": "99.00 s superati! Overclock attivo.",
     "copiedToast": "Copiato negli appunti.",
     "shareChallengeText": "Schiva 99 · Prova questo seme (#{seed}): resisti 99 s?",
-    "shareResultText": "Schiva 99 (#{seed}) · {time} · {rank} · Sfioro {graze}"
+    "shareResultText": "Schiva 99 (#{seed}) · {time} · {rank} · Sfioro {graze}",
+    "ctrlRestart": "R per riavvio rapido",
+    "sameSeedBtn": "Stesso seed",
+    "targetLabel": "Obiettivo",
+    "targetBeatenToast": "Obiettivo {time} battuto!"
   },
   "ru": {
     "name": "Русский",
@@ -1066,7 +1106,11 @@ const messages = {
     "cleared99Toast": "99.00 с пройдено! Включён Оверклок.",
     "copiedToast": "Скопировано в буфер.",
     "shareChallengeText": "Уворот 99 · Сид #{seed} — выдержишь 99 с?",
-    "shareResultText": "Уворот 99 (#{seed}) · {time} · {rank} · Впритык {graze}"
+    "shareResultText": "Уворот 99 (#{seed}) · {time} · {rank} · Впритык {graze}",
+    "ctrlRestart": "R — быстрый рестарт",
+    "sameSeedBtn": "Тот же сид",
+    "targetLabel": "Цель",
+    "targetBeatenToast": "Цель {time} побита!"
   },
   "tr": {
     "name": "Türkçe",
@@ -1163,7 +1207,11 @@ const messages = {
     "cleared99Toast": "99.00 sn geçildi! Overclock açıldı.",
     "copiedToast": "Panoya kopyalandı.",
     "shareChallengeText": "Kaçış 99 · Aynı düzen (#{seed}) — 99 sn dayanabilir misin?",
-    "shareResultText": "Kaçış 99 (#{seed}) · {time} · {rank} · Sıyırma {graze}"
+    "shareResultText": "Kaçış 99 (#{seed}) · {time} · {rank} · Sıyırma {graze}",
+    "ctrlRestart": "Hızlı yeniden başlatma: R",
+    "sameSeedBtn": "Aynı tohum",
+    "targetLabel": "Hedef",
+    "targetBeatenToast": "{time} hedefi geçildi!"
   },
   "ar": {
     "name": "العربية",
@@ -1260,7 +1308,11 @@ const messages = {
     "cleared99Toast": "تم اجتياز 99.00 ث! الوضع الفائق نشط.",
     "copiedToast": "تم النسخ إلى الحافظة.",
     "shareChallengeText": "مراوغة 99 · جرب نفس التحدي (#{seed}) — هل تصمد 99 ثانية؟",
-    "shareResultText": "مراوغة 99 (#{seed}) · {time} · {rank} · مرور قريب {graze}"
+    "shareResultText": "مراوغة 99 (#{seed}) · {time} · {rank} · مرور قريب {graze}",
+    "ctrlRestart": "R لإعادة البدء بسرعة",
+    "sameSeedBtn": "نفس البذرة",
+    "targetLabel": "الهدف",
+    "targetBeatenToast": "تم تجاوز الهدف {time}!"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1357,7 +1409,11 @@ const messages = {
     "cleared99Toast": "99.00s पूर्ण! ओवरक्लॉक शुरू।",
     "copiedToast": "क्लिपबोर्ड पर कॉपी हुआ।",
     "shareChallengeText": "डॉज 99 · इसी सीड (#{seed}) पर 99 सेकंड टिक सकते हो?",
-    "shareResultText": "डॉज 99 (#{seed}) · {time} · {rank} · बचाव {graze}"
+    "shareResultText": "डॉज 99 (#{seed}) · {time} · {rank} · बचाव {graze}",
+    "ctrlRestart": "तुरंत रीस्टार्ट के लिए R",
+    "sameSeedBtn": "वही सीड",
+    "targetLabel": "लक्ष्य",
+    "targetBeatenToast": "लक्ष्य {time} पार!"
   },
   "bn": {
     "name": "বাংলা",
@@ -1454,7 +1510,11 @@ const messages = {
     "cleared99Toast": "99.00s সম্পন্ন! ওভারক্লক চালু।",
     "copiedToast": "ক্লিপবোর্ডে কপি হয়েছে।",
     "shareChallengeText": "ডজ 99 · এই সিডে (#{seed}) ৯৯ সেকেন্ড টিকতে পারবে?",
-    "shareResultText": "ডজ 99 (#{seed}) · {time} · {rank} · বাঁচা {graze}"
+    "shareResultText": "ডজ 99 (#{seed}) · {time} · {rank} · বাঁচা {graze}",
+    "ctrlRestart": "দ্রুত রিস্টার্ট করতে R",
+    "sameSeedBtn": "একই সিড",
+    "targetLabel": "লক্ষ্য",
+    "targetBeatenToast": "লক্ষ্য {time} অতিক্রান্ত!"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1551,7 +1611,11 @@ const messages = {
     "cleared99Toast": "99.00 dtk lulus! Overclock aktif.",
     "copiedToast": "Disalin ke papan klip.",
     "shareChallengeText": "Hindar 99 · Coba seed ini (#{seed}) — sanggup 99 detik?",
-    "shareResultText": "Hindar 99 (#{seed}) · {time} · {rank} · Serempet {graze}"
+    "shareResultText": "Hindar 99 (#{seed}) · {time} · {rank} · Serempet {graze}",
+    "ctrlRestart": "R untuk mulai ulang cepat",
+    "sameSeedBtn": "Seed yang sama",
+    "targetLabel": "Target",
+    "targetBeatenToast": "Target {time} terlampaui!"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1648,7 +1712,11 @@ const messages = {
     "cleared99Toast": "Đã vượt 99.00s! Kích hoạt Overclock.",
     "copiedToast": "Đã sao chép vào bộ nhớ tạm.",
     "shareChallengeText": "Né Đạn 99 · Thử mã này (#{seed}) — bạn trụ nổi 99 giây không?",
-    "shareResultText": "Né Đạn 99 (#{seed}) · {time} · {rank} · Sượt {graze}"
+    "shareResultText": "Né Đạn 99 (#{seed}) · {time} · {rank} · Sượt {graze}",
+    "ctrlRestart": "Phím R để chơi lại nhanh",
+    "sameSeedBtn": "Cùng seed",
+    "targetLabel": "Mục tiêu",
+    "targetBeatenToast": "Đã vượt mục tiêu {time}!"
   },
   "th": {
     "name": "ไทย",
@@ -1745,7 +1813,11 @@ const messages = {
     "cleared99Toast": "ผ่าน 99.00 วินาที! เข้าสู่โหมด Overclock",
     "copiedToast": "คัดลอกแล้ว",
     "shareChallengeText": "หลบกระสุน 99 · ลองซี้ดนี้ (#{seed}) — อยู่รอดครบ 99 วิไหม?",
-    "shareResultText": "หลบกระสุน 99 (#{seed}) · {time} · {rank} · เฉียด {graze}"
+    "shareResultText": "หลบกระสุน 99 (#{seed}) · {time} · {rank} · เฉียด {graze}",
+    "ctrlRestart": "กด R เพื่อเริ่มใหม่ทันที",
+    "sameSeedBtn": "เล่นซี้ดเดิม",
+    "targetLabel": "เป้าหมาย",
+    "targetBeatenToast": "ทำลายเป้า {time} แล้ว!"
   }
 };
 
