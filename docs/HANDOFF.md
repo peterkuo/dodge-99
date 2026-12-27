@@ -62,3 +62,5 @@ node tools/preview.mjs
   3. 死亡 2 秒軌跡改為依真實 `elapsed` 計算 `2.0s` 時間窗（120Hz/240Hz 不縮水）；`mouseFollow` 改為出界座標 `clamp` 至 `[0, W] / [0, H]` 且鍵盤移動時立即清除 `mouseTarget`；新增 `R` 鍵快速重開、Free 模式結算「重打同種子」按鈕、手機於 `#touchPad` 拖曳直開，以及 `popover="manual"` Top Layer Toast（R098）。
   4. `Share Result` 改為附帶純數值挑戰目標 `#seed=...&target=XX.XX`（開局與側欄顯示目標秒數、超越時音效＋提示），並移除桌機右側欄重複的 `#shareSideBtn`；同步補齊 18 語系 4 個新鍵值。
 - **驗證結果**：`node --test tools/verify.mjs`（19/19 PASS）、`stability-lint.mjs`（0 error / 0 warn）、`stability-smoke.mjs`（5/5 gates PASS）。
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
