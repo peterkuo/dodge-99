@@ -1,0 +1,4267 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#111418">
+  <meta name="description" content="Dodge 99 — minimalist bullet-dodging survival game with fair cross-device controls, daily seed challenges, and instant restarts.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dodge 99">
+  <meta property="og:description" content="Minimalist bullet-dodging survival game. Hold out for 99 seconds with precision one-handed touch or keyboard controls.">
+  <meta property="og:url" content="https://peterkuo.github.io/dodge-99/">
+  <title>Dodge 99</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #111418;
+  --surface: #181c22;
+  --panel: #1d2229;
+  --ink: #edf1f5;
+  --muted: #8c96a6;
+  --accent: #38bdf8;
+  --accent-ink: #07131a;
+  --danger: #f43f5e;
+  --line: #2a313c;
+  --pad-bg: #15191f;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 20px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f3ef;
+  --surface: #fffef9;
+  --panel: #ecebe4;
+  --ink: #1e2522;
+  --muted: #5c6660;
+  --accent: #2c5243;
+  --accent-ink: #ffffff;
+  --danger: #d9383a;
+  --line: #d8d7ce;
+  --pad-bg: #eae9e1;
+  color-scheme: light;
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(16px, 3.5svh, 48px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 14px; }
+}
+@media (min-width: 860px) {
+  :root { --top-gap: 14px; }
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: none;
+}
+
+body {
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(12px, env(safe-area-inset-right, 0px))
+           max(12px, env(safe-area-inset-bottom, 0px))
+           max(12px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fatal-banner {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  background: var(--danger);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+.fatal-banner[hidden] { display: none; }
+.fatal-banner button {
+  background: #fff;
+  color: #111;
+  min-height: 34px;
+  padding: 4px 10px;
+}
+
+.app-shell {
+  width: min(100%, 1040px);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-height: var(--tap-min);
+}
+
+.brand-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+#appTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ver-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  user-select: text;
+}
+.byline {
+  opacity: 0.85;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 6px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+}
+
+button:active { opacity: 0.82; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  font-weight: 600;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: 150px;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  padding-inline: 8px;
+}
+
+@media (max-width: 480px) {
+  .top-bar { gap: 6px; }
+  .brand-group { gap: 5px; }
+  #appTitle { font-size: 0.96rem; }
+  .ver-meta { font-size: 0.72rem; }
+  .top-actions { gap: 4px; }
+  #language {
+    min-width: var(--tap-min);
+    width: 74px;
+    max-width: 82px;
+    font-size: 0.78rem;
+    padding-inline: 4px;
+  }
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.side-panel {
+  display: none;
+}
+
+.stage-column {
+  width: 100%;
+  max-width: 460px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.hud-metric {
+  display: flex;
+  flex-direction: column;
+  min-width: 82px;
+}
+
+.hud-right {
+  text-align: end;
+  align-items: flex-end;
+}
+
+.hud-caption {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.hud-time {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.hud-best {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.hud-center-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.pill-btn:disabled {
+  opacity: 0.68;
+}
+
+.pause-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  flex-shrink: 0;
+}
+.pause-btn[hidden] { display: none; }
+
+.arena-wrap {
+  position: relative;
+  width: min(100%, calc(min(58dvh, 540px) * 0.8));
+  aspect-ratio: 4 / 5;
+  max-height: min(58dvh, 540px);
+  margin-inline: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#arena {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.overlay-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  background: rgba(17, 20, 24, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  gap: 10px;
+}
+
+:root[data-theme="light"] .overlay-card {
+  background: rgba(244, 243, 239, 0.78);
+}
+
+.overlay-over {
+  justify-content: flex-end;
+  padding-bottom: 18px;
+  background: linear-gradient(to top, rgba(17, 20, 24, 0.92) 48%, rgba(17, 20, 24, 0.18) 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="light"] .overlay-over {
+  background: linear-gradient(to top, rgba(244, 243, 239, 0.94) 48%, rgba(244, 243, 239, 0.16) 100%);
+}
+
+.overlay-card[hidden] { display: none; }
+
+.ready-badge {
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ready-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  letter-spacing: -0.02em;
+}
+
+.ready-sub {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  max-width: 26ch;
+}
+
+.primary-btn {
+  min-width: 190px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 1rem;
+  border-radius: 12px;
+}
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.overlay-secondary,
+.over-secondary-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.overlay-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 220px);
+}
+
+.overlay-heading {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+}
+
+.over-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.over-status {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--danger);
+  text-transform: uppercase;
+}
+
+.over-status.cleared {
+  color: var(--accent);
+}
+
+.new-best-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  letter-spacing: 0.04em;
+}
+.new-best-tag[hidden] { display: none; }
+
+.over-time {
+  font-size: clamp(2rem, 8vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.over-rank-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.over-rank-line strong {
+  color: var(--ink);
+}
+
+.replay-note {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.dot-sep { opacity: 0.5; }
+
+.touch-pad {
+  flex: 1;
+  min-height: 72px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: var(--pad-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 14px;
+  text-align: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.touch-pad.active {
+  border-color: var(--accent);
+  border-style: solid;
+}
+
+.touch-pad-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.card-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.mt-sm { margin-top: 14px; }
+.full-w { width: 100%; }
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.seg-btn {
+  min-height: var(--tap-min);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 6px 8px;
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+
+.seed-row, .best-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+
+.hint-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.telemetry-val {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: var(--panel);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 120ms linear;
+}
+
+.goal-caption {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.toast {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  bottom: max(22px, env(safe-area-inset-bottom, 0px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  pointer-events: none;
+  max-width: 90vw;
+  text-align: center;
+}
+.toast[hidden] { display: none; }
+
+@media (min-width: 860px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: 220px minmax(320px, 460px) 220px;
+    align-items: start;
+    justify-content: center;
+    gap: 18px;
+    padding-top: 6px;
+  }
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hud-center-meta {
+    display: none;
+  }
+  .arena-wrap {
+    width: min(100%, calc(min(74dvh, 580px) * 0.8));
+    max-height: min(74dvh, 580px);
+  }
+  .touch-pad {
+    display: none;
+  }
+}
+
+dialog {
+  color: var(--ink);
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop {
+  background: rgba(8, 10, 14, 0.65);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+dialog h2 { margin: 0; font-size: 1.2rem; }
+dialog h3 { margin: 1.1rem 0 0.4rem; font-size: 0.98rem; }
+dialog p { margin: 0.35rem 0 0.7rem; font-size: 0.92rem; line-height: 1.55; }
+
+.help-section {
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 0.92rem;
+}
+
+.pref-row select {
+  min-width: 120px;
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+
+.pref-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+#offline {
+  display: block;
+  margin-top: 0.8rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent);
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.2rem;
+  padding-top: 0.9rem;
+  font-size: 0.88rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="fatalError" class="fatal-banner" role="alert" hidden>
+    <span id="fatalMsg">Unexpected error occurred.</span>
+    <button id="fatalReload" type="button" data-text="reloadBtn">Reload</button>
+  </div>
+
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <strong id="appTitle" data-text="appTitle">Dodge 99</strong>
+        <span class="ver-meta" dir="ltr"><span id="version"></span> <span class="byline">by TaiOne</span></span>
+      </div>
+      <div class="top-actions">
+        <button id="soundToggle" type="button" class="icon-btn" aria-label="Sound" aria-pressed="true">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path d="M22 9l-6 6M16 9l6 6"></path>
+          </svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="side-panel side-left" aria-label="Mode and controls">
+        <section class="card">
+          <div class="card-label" data-text="modeLabel">Mode</div>
+          <div class="mode-switch" role="group" aria-label="Game mode">
+            <button id="modeDailySide" type="button" class="seg-btn active" data-text="modeDaily">Daily</button>
+            <button id="modeFreeSide" type="button" class="seg-btn" data-text="modeFree">Free</button>
+          </div>
+          <div class="seed-row">
+            <span data-text="seedLabel">Seed</span>
+            <code id="seedDisplaySide" dir="ltr">#--------</code>
+          </div>
+          <div class="best-row">
+            <span data-text="bestLabel">Best</span>
+            <strong id="bestSide" class="mono" dir="ltr">00.00s</strong>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-label" data-text="controlsLabel">Controls</div>
+          <ul class="hint-list">
+            <li data-text="ctrlKeyboard">Arrows / WASD to move</li>
+            <li data-text="ctrlMouse">Hold left click to drag</li>
+            <li data-text="ctrlSpace">Space / Enter to restart</li>
+            <li data-text="ctrlRestart">R to quick restart</li>
+            <li data-text="ctrlPause">P to pause</li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="stage-column">
+        <div class="hud-bar">
+          <div class="hud-metric">
+            <span class="hud-caption" data-text="timeLabel">TIME</span>
+            <output id="timeValue" class="hud-time mono" dir="ltr">00.00s</output>
+          </div>
+          <div class="hud-center-meta">
+            <button id="modeToggleMobile" type="button" class="pill-btn" aria-label="Switch mode">
+              <span id="modeBadgeText" data-text="modeDaily">Daily</span>
+              <span id="seedBadge" class="mono" dir="ltr">#--------</span>
+            </button>
+          </div>
+          <div class="hud-metric hud-right">
+            <span class="hud-caption" data-text="bestLabel">BEST</span>
+            <span id="bestValue" class="hud-best mono" dir="ltr">00.00s</span>
+          </div>
+          <button id="pauseBtn" type="button" class="icon-btn pause-btn" aria-label="Pause" hidden>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M9 5v14M15 5v14"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div id="arenaWrap" class="arena-wrap">
+          <canvas id="arena" width="400" height="500" aria-label="Dodge 99 arena"></canvas>
+
+          <div id="overlayReady" class="overlay-card">
+            <div class="ready-badge" id="readyModeInfo"></div>
+            <h1 class="ready-title" data-text="appTitle">Dodge 99</h1>
+            <p class="ready-sub" data-text="readyHint">Dodge geometric barrages. Survive 99 seconds.</p>
+            <button id="startBtn" type="button" class="primary-btn" data-text="startBtn">Start</button>
+            <div class="overlay-secondary">
+              <button id="shareHomeBtn" type="button" class="ghost-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M16 6l-4-4-4 4"></path>
+                  <path d="M12 2v13"></path>
+                </svg>
+                <span data-text="shareChallenge">Share Challenge</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="overlayPaused" class="overlay-card" hidden>
+            <h2 class="overlay-heading" data-text="pausedTitle">Paused</h2>
+            <div class="overlay-actions-col">
+              <button id="resumeBtn" type="button" class="primary-btn" data-text="resumeBtn">Resume</button>
+              <button id="restartPausedBtn" type="button" class="ghost-btn" data-text="restartBtn">Restart</button>
+            </div>
+          </div>
+
+          <div id="overlayOver" class="overlay-card overlay-over" hidden>
+            <div class="over-header">
+              <span id="overStatus" class="over-status" data-text="hitLabel">HIT</span>
+              <span id="overNewBest" class="new-best-tag" data-text="newBest" hidden>NEW BEST</span>
+            </div>
+            <div id="overTime" class="over-time mono" dir="ltr">00.00s</div>
+            <div class="over-rank-line">
+              <span data-text="rankLabel">Rank</span>
+              <strong id="overRank">—</strong>
+              <span class="dot-sep" aria-hidden="true">·</span>
+              <span data-text="grazeLabel">Graze</span>
+              <strong id="overGraze" class="mono" dir="ltr">0</strong>
+            </div>
+            <p class="replay-note" data-text="replayNote">Last 2s path &amp; lethal trajectory shown on radar.</p>
+            <button id="retryBtn" type="button" class="primary-btn" data-text="retryBtn">Play Again</button>
+            <div class="over-secondary-row">
+              <button id="shareResultBtn" type="button" class="ghost-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M16 6l-4-4-4 4"></path>
+                  <path d="M12 2v13"></path>
+                </svg>
+                <span data-text="shareResult">Share Result</span>
+              </button>
+              <button id="sameSeedBtn" type="button" class="ghost-btn" data-text="sameSeedBtn" hidden>Same Seed</button>
+              <button id="switchModeOverBtn" type="button" class="ghost-btn" data-text="switchToFree">Free Mode</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="touchPad" class="touch-pad" aria-hidden="false">
+          <div class="touch-pad-line">
+            <span id="touchHint" data-text="touchHint">Drag here or anywhere to steer · Lift to stop</span>
+          </div>
+          <div class="touch-pad-stats">
+            <span id="waveMobile" class="mono">Lv.1</span>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <span><span data-text="grazeLabel">Graze</span> <strong id="grazeMobile" class="mono" dir="ltr">0</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel side-right" aria-label="Telemetry">
+        <section class="card">
+          <div class="card-label" data-text="waveLabel">Phase</div>
+          <div id="waveSide" class="telemetry-val">Lv.1</div>
+          <div class="card-label mt-sm" data-text="grazeLabel">Graze</div>
+          <div id="grazeSide" class="telemetry-val mono" dir="ltr">0</div>
+          <div class="card-label mt-sm" data-text="goalLabel">99s Goal</div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="goalFill" class="progress-fill"></div>
+          </div>
+          <div id="goalSide" class="goal-caption mono" dir="ltr">0%</div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="pref-row">
+        <label for="themeSelect" data-text="themeLabel">Theme</label>
+        <select id="themeSelect">
+          <option value="dark" data-text="themeDark">Dark Radar</option>
+          <option value="light" data-text="themeLight">Light Minimal</option>
+          <option value="system" data-text="themeSystem">System</option>
+        </select>
+      </div>
+      <div class="pref-row">
+        <label for="sensSelect" data-text="sensLabel">Touch sensitivity</label>
+        <select id="sensSelect">
+          <option value="1">1.0×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </div>
+      <div class="pref-row">
+        <label for="hapticsToggle" data-text="hapticsLabel">Hit vibration (mobile)</label>
+        <input id="hapticsToggle" type="checkbox" checked>
+      </div>
+      <div class="pref-row">
+        <label for="mouseFollowToggle" data-text="mouseFollowLabel">Mouse direct follow (desktop)</label>
+        <input id="mouseFollowToggle" type="checkbox">
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="howToTitle">How to Play</h3>
+      <p id="howToControls"></p>
+      <p id="howToHitbox"></p>
+      <p id="howToWaves"></p>
+      <p id="howToSeed"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=dodge-99&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore other apps by TaiOne ↗</a>
+      </div>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v003';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "appTitle": "Dodge 99",
+    "reloadBtn": "Reload",
+    "soundLabel": "Sound",
+    "pauseLabel": "Pause",
+    "modeLabel": "Mode",
+    "modeDaily": "Daily",
+    "modeFree": "Free",
+    "modeSeed": "Seed",
+    "seedLabel": "Seed",
+    "bestLabel": "Best",
+    "timeLabel": "Time",
+    "controlsLabel": "Controls",
+    "ctrlKeyboard": "Arrows / WASD to move",
+    "ctrlMouse": "Hold left click to drag",
+    "ctrlSpace": "Space / Enter to restart",
+    "ctrlPause": "P to pause",
+    "readyHint": "Dodge geometric barrages. Survive 99 seconds.",
+    "startBtn": "Start",
+    "shareChallenge": "Share Challenge",
+    "pausedTitle": "Paused",
+    "resumeBtn": "Resume",
+    "restartBtn": "Restart",
+    "hitLabel": "HIT",
+    "clearedLabel": "99s CLEARED",
+    "newBest": "NEW BEST",
+    "rankLabel": "Rank",
+    "grazeLabel": "Graze",
+    "replayNote": "Last 2s path & lethal trajectory shown on radar.",
+    "retryBtn": "Play Again",
+    "shareResult": "Share Result",
+    "switchToFree": "Free Mode",
+    "switchToDaily": "Daily Mode",
+    "touchHint": "Drag here or anywhere to steer · Lift to stop",
+    "waveLabel": "Phase",
+    "goalLabel": "99s Goal",
+    "prefsTitle": "Preferences",
+    "themeLabel": "Theme",
+    "themeDark": "Dark Radar",
+    "themeLight": "Light Minimal",
+    "themeSystem": "System",
+    "sensLabel": "Touch sensitivity",
+    "hapticsLabel": "Hit vibration (mobile)",
+    "mouseFollowLabel": "Mouse direct follow (desktop)",
+    "howToTitle": "How to Play",
+    "howToControls": "**Controls:** On mobile, **drag anywhere or on the bottom pad** to steer by relative offset (your finger never blocks the craft; lift to stop). On desktop, use **Arrow keys / WASD** or hold left mouse to drag. All devices share the same top speed for fair comparison.",
+    "howToHitbox": "**Hitbox & Graze:** Only the bright **center dot** inside your diamond craft is vulnerable. Skimming close to bullets counts as a **Graze**.",
+    "howToWaves": "**Phases & 99s Goal:** Barrages escalate through straight dots, **dashed-line snipers**, **splitting diamonds**, and **gapped walls**. Survive **99.00s** to clear training and enter Overclock.",
+    "howToSeed": "**Daily Challenge:** Everyone faces the exact same barrage pattern each day via the **Daily Seed**. Share your link to challenge friends on the identical seed.",
+    "otherApps": "Explore other apps by TaiOne ↗",
+    "phase1": "Lv.1 Direct",
+    "phase2": "Lv.2 Snipers",
+    "phase3": "Lv.3 Splitters",
+    "phase4": "Lv.4 Gap Walls",
+    "phase5": "Lv.5 Overdrive",
+    "phase6": "99s+ Overclock",
+    "rankD": "Rookie (D)",
+    "rankC": "Steady (C)",
+    "rankB": "Agile (B)",
+    "rankA": "Ace (A)",
+    "rankS": "Master (S)",
+    "rankSPlus": "Legend (S+)",
+    "rank99": "Graduated (99+)",
+    "cleared99Toast": "99.00s Cleared! Overclock engaged.",
+    "copiedToast": "Copied to clipboard.",
+    "shareChallengeText": "Dodge 99 · Try this exact barrage (#{seed}) — can you survive 99s?",
+    "shareResultText": "Dodge 99 (#{seed}) · Survived {time} · {rank} · Graze {graze}",
+    "ctrlRestart": "R to quick restart",
+    "sameSeedBtn": "Same Seed",
+    "targetLabel": "Target",
+    "targetBeatenToast": "Target {time} beaten!"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "appTitle": "極限閃避 99",
+    "reloadBtn": "重新載入",
+    "soundLabel": "音效",
+    "pauseLabel": "暫停",
+    "modeLabel": "模式",
+    "modeDaily": "今日挑戰",
+    "modeFree": "自由訓練",
+    "modeSeed": "指定種子",
+    "seedLabel": "種子碼",
+    "bestLabel": "最佳",
+    "timeLabel": "存活時間",
+    "controlsLabel": "操作方式",
+    "ctrlKeyboard": "方向鍵 / WASD 移動",
+    "ctrlMouse": "按住左鍵相對拖曳",
+    "ctrlSpace": "空白鍵 / Enter 重開",
+    "ctrlPause": "P 鍵暫停",
+    "readyHint": "閃避幾何彈幕，挑戰撐過 99 秒。",
+    "startBtn": "開 始",
+    "shareChallenge": "分享挑戰",
+    "pausedTitle": "已暫停",
+    "resumeBtn": "繼續遊戲",
+    "restartBtn": "重新開始",
+    "hitLabel": "命中",
+    "clearedLabel": "99 秒結業",
+    "newBest": "新紀錄",
+    "rankLabel": "稱號",
+    "grazeLabel": "擦彈",
+    "replayNote": "雷達上已標示最後 2 秒走位與致命彈道。",
+    "retryBtn": "再來一局",
+    "shareResult": "分享戰績",
+    "switchToFree": "換自由訓練",
+    "switchToDaily": "換今日挑戰",
+    "touchHint": "拖曳此區或任意處移動 · 抬指即停",
+    "waveLabel": "波次階段",
+    "goalLabel": "99 秒目標",
+    "prefsTitle": "偏好設定",
+    "themeLabel": "外觀主題",
+    "themeDark": "深色精密儀表",
+    "themeLight": "淺色無印雷達",
+    "themeSystem": "跟隨系統",
+    "sensLabel": "觸控靈敏度",
+    "hapticsLabel": "命中震動（手機）",
+    "mouseFollowLabel": "滑鼠游標直接跟隨（電腦）",
+    "howToTitle": "玩法說明",
+    "howToControls": "**雙端公平操控：** 手機於**下方觸控墊或畫面任意處拖曳**，戰機以相對位移跟手移動（不遮擋視線、抬指即停）；電腦支援 **方向鍵 / WASD** 與按住左鍵拖曳。全平台共用最高移速上限，絕無瞬移穿彈。",
+    "howToHitbox": "**核心判定與擦彈：** 只有菱形戰機正中央的**高亮核心點**會中彈；子彈貼近外環但不命中核心即計為一次 **擦彈**。",
+    "howToWaves": "**波次與 99 秒結業：** 彈幕依序解鎖直線圓點、**虛線預警狙擊**、**分裂菱形**與**缺口彈幕牆**。撐過 **99.00 秒** 達成特訓結業，並進入超頻無盡模式。",
+    "howToSeed": "**今日挑戰與分享：** 每天固定一組**今日種子**，所有裝置面對完全相同的彈幕序列；點擊分享連結即可邀請朋友同場較勁。",
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "phase1": "Lv.1 直線封位",
+    "phase2": "Lv.2 虛線狙擊",
+    "phase3": "Lv.3 菱形分裂",
+    "phase4": "Lv.4 缺口彈牆",
+    "phase5": "Lv.5 極限混編",
+    "phase6": "99s+ 超頻無盡",
+    "rankD": "新手（D）",
+    "rankC": "穩定（C）",
+    "rankB": "敏捷（B）",
+    "rankA": "精銳（A）",
+    "rankS": "大師（S）",
+    "rankSPlus": "傳說（S+）",
+    "rank99": "特訓結業（99+）",
+    "cleared99Toast": "達成 99.00 秒特訓結業！進入超頻無盡。",
+    "copiedToast": "已複製到剪貼簿。",
+    "shareChallengeText": "極限閃避 99 · 同套彈幕挑戰（#{seed}），你能撐過 99 秒嗎？",
+    "shareResultText": "極限閃避 99（#{seed}）· 存活 {time} · {rank} · 擦彈 {graze}",
+    "ctrlRestart": "R 鍵一鍵重開",
+    "sameSeedBtn": "重打同種子",
+    "targetLabel": "目標",
+    "targetBeatenToast": "已超越挑戰目標 {time}！"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "appTitle": "极限闪避 99",
+    "reloadBtn": "重新加载",
+    "soundLabel": "音效",
+    "pauseLabel": "暂停",
+    "modeLabel": "模式",
+    "modeDaily": "今日挑战",
+    "modeFree": "自由训练",
+    "modeSeed": "指定种子",
+    "seedLabel": "种子码",
+    "bestLabel": "最佳",
+    "timeLabel": "存活时间",
+    "controlsLabel": "操作方式",
+    "ctrlKeyboard": "方向键 / WASD 移动",
+    "ctrlMouse": "按住左键相对拖动",
+    "ctrlSpace": "空格 / Enter 重开",
+    "ctrlPause": "P 键暂停",
+    "readyHint": "闪避几何弹幕，挑战撑过 99 秒。",
+    "startBtn": "开 始",
+    "shareChallenge": "分享挑战",
+    "pausedTitle": "已暂停",
+    "resumeBtn": "继续游戏",
+    "restartBtn": "重新开始",
+    "hitLabel": "命中",
+    "clearedLabel": "99 秒通关",
+    "newBest": "新纪录",
+    "rankLabel": "称号",
+    "grazeLabel": "擦弹",
+    "replayNote": "雷达已标出最后 2 秒轨迹与致命弹道。",
+    "retryBtn": "再来一局",
+    "shareResult": "分享战绩",
+    "switchToFree": "换自由训练",
+    "switchToDaily": "换今日挑战",
+    "touchHint": "拖动此区或任意处移动 · 抬指即停",
+    "waveLabel": "波次阶段",
+    "goalLabel": "99 秒目标",
+    "prefsTitle": "偏好设置",
+    "themeLabel": "外观主题",
+    "themeDark": "深色精密仪表",
+    "themeLight": "浅色极简雷达",
+    "themeSystem": "跟随系统",
+    "sensLabel": "触控灵敏度",
+    "hapticsLabel": "命中震动（手机）",
+    "mouseFollowLabel": "鼠标光标直接跟随（电脑）",
+    "howToTitle": "玩法说明",
+    "howToControls": "**双端公平操控：** 手机在**下方触控垫或画面任意处拖动**，战机以相对位移跟随（不遮挡视线、抬指即停）；电脑支持 **方向键 / WASD** 与按住左键拖动。全平台共用最高移速上限。",
+    "howToHitbox": "**核心判定与擦弹：** 只有菱形战机正中央的**高亮核心点**会中弹；子弹贴近外环但未命中核心计为一次 **擦弹**。",
+    "howToWaves": "**波次与 99 秒通关：** 弹幕依次解锁直线圆点、**虚线预警狙击**、**分裂菱形**与**缺口弹幕墙**。撑过 **99.00 秒** 进入超频无尽模式。",
+    "howToSeed": "**今日挑战与分享：** 每天固定一组**今日种子**，所有设备面对完全相同的弹幕序列；点击分享链接即可邀请朋友同场较量。",
+    "otherApps": "查看 TaiOne 的其他应用 ↗",
+    "phase1": "Lv.1 直线封位",
+    "phase2": "Lv.2 虚线狙击",
+    "phase3": "Lv.3 菱形分裂",
+    "phase4": "Lv.4 缺口弹墙",
+    "phase5": "Lv.5 极限混编",
+    "phase6": "99s+ 超频无尽",
+    "rankD": "新手 (D)",
+    "rankC": "稳定 (C)",
+    "rankB": "敏捷 (B)",
+    "rankA": "精锐 (A)",
+    "rankS": "大师 (S)",
+    "rankSPlus": "传说 (S+)",
+    "rank99": "特训通关 (99+)",
+    "cleared99Toast": "达成 99.00 秒通关！进入超频无尽。",
+    "copiedToast": "已复制到剪贴板。",
+    "shareChallengeText": "极限闪避 99 · 同套弹幕挑战 (#{seed})，你能撑过 99 秒吗？",
+    "shareResultText": "极限闪避 99 (#{seed}) · 存活 {time} · {rank} · 擦弹 {graze}",
+    "ctrlRestart": "R 键一键重开",
+    "sameSeedBtn": "重打同种子",
+    "targetLabel": "目标",
+    "targetBeatenToast": "已超越挑战目标 {time}！"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "appTitle": "ドッジ 99",
+    "reloadBtn": "再読み込み",
+    "soundLabel": "サウンド",
+    "pauseLabel": "一時停止",
+    "modeLabel": "モード",
+    "modeDaily": "デイリー",
+    "modeFree": "フリー",
+    "modeSeed": "シード",
+    "seedLabel": "シード",
+    "bestLabel": "ベスト",
+    "timeLabel": "タイム",
+    "controlsLabel": "操作",
+    "ctrlKeyboard": "矢印キー / WASD で移動",
+    "ctrlMouse": "左ドラッグで相対移動",
+    "ctrlSpace": "Space / Enter でリトライ",
+    "ctrlPause": "P で一時停止",
+    "readyHint": "弾幕をかわし、99秒間生き残れ。",
+    "startBtn": "スタート",
+    "shareChallenge": "挑戦を共有",
+    "pausedTitle": "一時停止",
+    "resumeBtn": "再開",
+    "restartBtn": "やり直す",
+    "hitLabel": "被弾",
+    "clearedLabel": "99秒達成",
+    "newBest": "新記録",
+    "rankLabel": "ランク",
+    "grazeLabel": "グレイズ",
+    "replayNote": "直前2秒の軌跡と致命弾道をレーダーに表示。",
+    "retryBtn": "もう一度",
+    "shareResult": "記録を共有",
+    "switchToFree": "フリーへ",
+    "switchToDaily": "デイリーへ",
+    "touchHint": "ここか画面をドラッグで操作・離すと停止",
+    "waveLabel": "フェーズ",
+    "goalLabel": "99秒目標",
+    "prefsTitle": "設定",
+    "themeLabel": "テーマ",
+    "themeDark": "ダークレーダー",
+    "themeLight": "ライトミニマル",
+    "themeSystem": "システム連動",
+    "sensLabel": "タッチ感度",
+    "hapticsLabel": "被弾バイブ（モバイル）",
+    "mouseFollowLabel": "マウス追従（PC）",
+    "howToTitle": "遊び方",
+    "howToControls": "**操作：** モバイルは**下部パッドまたは画面全体をドラッグ**して相対移動（指が自機を隠しません）。PCは **矢印キー / WASD** または左ドラッグ。全端末で最大速度を統一。",
+    "howToHitbox": "**当たり判定とグレイズ：** 自機中央の**光るコア点**のみが被弾判定です。周囲をかすめると **グレイズ** が加算されます。",
+    "howToWaves": "**フェーズと99秒目標：** 直進弾、**予測線スナイパー**、**分裂ダイヤ**、**隙間ウォール**へと加速。**99.00秒**達成でオーバークロック突入。",
+    "howToSeed": "**デイリーシード：** 毎日同じ弾幕パターンが出現。リンク共有で友達と同一条件で競えます。",
+    "otherApps": "TaiOne の他のアプリを見る ↗",
+    "phase1": "Lv.1 直進弾",
+    "phase2": "Lv.2 狙撃弾",
+    "phase3": "Lv.3 分裂弾",
+    "phase4": "Lv.4 弾幕壁",
+    "phase5": "Lv.5 混成波",
+    "phase6": "99s+ オーバークロック",
+    "rankD": "見習い (D)",
+    "rankC": "安定 (C)",
+    "rankB": "俊敏 (B)",
+    "rankA": "精鋭 (A)",
+    "rankS": "達人 (S)",
+    "rankSPlus": "伝説 (S+)",
+    "rank99": "99秒制覇 (99+)",
+    "cleared99Toast": "99.00秒達成！オーバークロック開始。",
+    "copiedToast": "クリップボードにコピーしました。",
+    "shareChallengeText": "ドッジ 99 · 同一弾幕 (#{seed}) で99秒生き残れる？",
+    "shareResultText": "ドッジ 99 (#{seed}) · 生存 {time} · {rank} · グレイズ {graze}",
+    "ctrlRestart": "R キーで即リスタート",
+    "sameSeedBtn": "同じシードで再戦",
+    "targetLabel": "目標",
+    "targetBeatenToast": "目標 {time} を突破！"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "appTitle": "닷지 99",
+    "reloadBtn": "새로고침",
+    "soundLabel": "소리",
+    "pauseLabel": "일시정지",
+    "modeLabel": "모드",
+    "modeDaily": "오늘의 도전",
+    "modeFree": "자유 훈련",
+    "modeSeed": "시드",
+    "seedLabel": "시드",
+    "bestLabel": "최고",
+    "timeLabel": "시간",
+    "controlsLabel": "조작",
+    "ctrlKeyboard": "방향키 / WASD 이동",
+    "ctrlMouse": "좌클릭 드래그 이동",
+    "ctrlSpace": "Space / Enter 재시작",
+    "ctrlPause": "P 일시정지",
+    "readyHint": "탄막을 피해 99초를 버티세요.",
+    "startBtn": "시작",
+    "shareChallenge": "도전 공유",
+    "pausedTitle": "일시정지",
+    "resumeBtn": "계속하기",
+    "restartBtn": "다시 시작",
+    "hitLabel": "피격",
+    "clearedLabel": "99초 달성",
+    "newBest": "신기록",
+    "rankLabel": "등급",
+    "grazeLabel": "스침",
+    "replayNote": "마지막 2초 경로와 치명 탄도가 표시됩니다.",
+    "retryBtn": "다시 도전",
+    "shareResult": "기록 공유",
+    "switchToFree": "자유 훈련",
+    "switchToDaily": "오늘의 도전",
+    "touchHint": "아래 패드나 화면을 드래그 · 떼면 정지",
+    "waveLabel": "단계",
+    "goalLabel": "99초 목표",
+    "prefsTitle": "환경설정",
+    "themeLabel": "테마",
+    "themeDark": "다크 레이더",
+    "themeLight": "라이트 미니멀",
+    "themeSystem": "시스템",
+    "sensLabel": "터치 감도",
+    "hapticsLabel": "피격 진동 (모바일)",
+    "mouseFollowLabel": "마우스 직접 추적 (PC)",
+    "howToTitle": "게임 방법",
+    "howToControls": "**조작:** 모바일은 **하단 패드나 화면 어디든 드래그**해 상대 이동(손가락이 기체를 가리지 않음). PC는 **방향키 / WASD** 또는 좌클릭 드래그. 모든 기기가 같은 최대 속도를 공유합니다.",
+    "howToHitbox": "**판정과 스침:** 기체 중앙의 **밝은 코어 점**만 피격 판정입니다. 탄환이 스쳐 지나가면 **스침**이 기록됩니다.",
+    "howToWaves": "**단계와 99초 목표:** 직선탄, **점선 저격탄**, **분열 다이아**, **틈새 탄막벽** 순으로 강화됩니다. **99.00초** 생존 시 오버클럭 진입.",
+    "howToSeed": "**오늘의 시드:** 매일 모두에게 동일한 탄막 패턴이 제공됩니다. 링크를 공유해 친구와 공정하게 겨뤄보세요.",
+    "otherApps": "TaiOne의 다른 앱 보기 ↗",
+    "phase1": "Lv.1 직선탄",
+    "phase2": "Lv.2 저격탄",
+    "phase3": "Lv.3 분열탄",
+    "phase4": "Lv.4 탄막벽",
+    "phase5": "Lv.5 극한",
+    "phase6": "99s+ 오버클럭",
+    "rankD": "입문 (D)",
+    "rankC": "안정 (C)",
+    "rankB": "민첩 (B)",
+    "rankA": "정예 (A)",
+    "rankS": "달인 (S)",
+    "rankSPlus": "전설 (S+)",
+    "rank99": "99초 정복 (99+)",
+    "cleared99Toast": "99.00초 달성! 오버클럭 시작.",
+    "copiedToast": "클립보드에 복사되었습니다.",
+    "shareChallengeText": "닷지 99 · 같은 탄막 (#{seed}) 에서 99초 버틸 수 있나요?",
+    "shareResultText": "닷지 99 (#{seed}) · 생존 {time} · {rank} · 스침 {graze}",
+    "ctrlRestart": "R 키로 즉시 재시작",
+    "sameSeedBtn": "같은 시드 재도전",
+    "targetLabel": "목표",
+    "targetBeatenToast": "목표 {time} 돌파!"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "appTitle": "Esquiva 99",
+    "reloadBtn": "Recargar",
+    "soundLabel": "Sonido",
+    "pauseLabel": "Pausa",
+    "modeLabel": "Modo",
+    "modeDaily": "Diario",
+    "modeFree": "Libre",
+    "modeSeed": "Semilla",
+    "seedLabel": "Semilla",
+    "bestLabel": "Mejor",
+    "timeLabel": "Tiempo",
+    "controlsLabel": "Controles",
+    "ctrlKeyboard": "Flechas / WASD para mover",
+    "ctrlMouse": "Mantén clic izquierdo y arrastra",
+    "ctrlSpace": "Espacio / Enter para reiniciar",
+    "ctrlPause": "P para pausar",
+    "readyHint": "Esquiva las ráfagas. Sobrevive 99 segundos.",
+    "startBtn": "Empezar",
+    "shareChallenge": "Compartir reto",
+    "pausedTitle": "En pausa",
+    "resumeBtn": "Continuar",
+    "restartBtn": "Reiniciar",
+    "hitLabel": "IMPACTO",
+    "clearedLabel": "99s SUPERADOS",
+    "newBest": "RÉCORD",
+    "rankLabel": "Rango",
+    "grazeLabel": "Roce",
+    "replayNote": "Ruta de los últimos 2 s y trayectoria letal en el radar.",
+    "retryBtn": "Jugar de nuevo",
+    "shareResult": "Compartir marca",
+    "switchToFree": "Modo libre",
+    "switchToDaily": "Modo diario",
+    "touchHint": "Arrastra aquí o en cualquier parte · Suelta para parar",
+    "waveLabel": "Fase",
+    "goalLabel": "Meta 99 s",
+    "prefsTitle": "Preferencias",
+    "themeLabel": "Tema",
+    "themeDark": "Radar oscuro",
+    "themeLight": "Minimal claro",
+    "themeSystem": "Sistema",
+    "sensLabel": "Sensibilidad táctil",
+    "hapticsLabel": "Vibración al impacto",
+    "mouseFollowLabel": "Seguimiento directo del ratón",
+    "howToTitle": "Cómo jugar",
+    "howToControls": "**Controles:** En móvil, **arrastra en el panel inferior o en cualquier parte** para moverte por desplazamiento relativo sin tapar la nave. En PC usa **Flechas / WASD** o arrastra con el ratón. Todos comparten la misma velocidad máxima.",
+    "howToHitbox": "**Núcleo y roce:** Solo el **punto central brillante** es vulnerable. Pasar cerca de un proyectil suma un **Roce**.",
+    "howToWaves": "**Fases y meta 99 s:** Las oleadas escalan con disparos rectos, **francotiradores con mira**, **rombos divisores** y **muros con brecha**. Supera **99.00 s** para entrar en Overclock.",
+    "howToSeed": "**Reto diario:** Todos enfrentan el mismo patrón cada día mediante la **Semilla diaria**. Comparte el enlace para competir en igualdad.",
+    "otherApps": "Ver otras apps de TaiOne ↗",
+    "phase1": "Nv.1 Recto",
+    "phase2": "Nv.2 Mira",
+    "phase3": "Nv.3 División",
+    "phase4": "Nv.4 Muros",
+    "phase5": "Nv.5 Extremo",
+    "phase6": "99s+ Overclock",
+    "rankD": "Novato (D)",
+    "rankC": "Firme (C)",
+    "rankB": "Ágil (B)",
+    "rankA": "As (A)",
+    "rankS": "Maestro (S)",
+    "rankSPlus": "Leyenda (S+)",
+    "rank99": "Graduado (99+)",
+    "cleared99Toast": "¡99.00 s superados! Overclock activo.",
+    "copiedToast": "Copiado al portapapeles.",
+    "shareChallengeText": "Esquiva 99 · Prueba esta semilla (#{seed}): ¿aguantas 99 s?",
+    "shareResultText": "Esquiva 99 (#{seed}) · {time} · {rank} · Roce {graze}",
+    "ctrlRestart": "R para reinicio rápido",
+    "sameSeedBtn": "Misma semilla",
+    "targetLabel": "Meta",
+    "targetBeatenToast": "¡Meta {time} superada!"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "appTitle": "Desvio 99",
+    "reloadBtn": "Recarregar",
+    "soundLabel": "Som",
+    "pauseLabel": "Pausar",
+    "modeLabel": "Modo",
+    "modeDaily": "Diário",
+    "modeFree": "Livre",
+    "modeSeed": "Semente",
+    "seedLabel": "Semente",
+    "bestLabel": "Recorde",
+    "timeLabel": "Tempo",
+    "controlsLabel": "Controles",
+    "ctrlKeyboard": "Setas / WASD para mover",
+    "ctrlMouse": "Segure o botão esquerdo e arraste",
+    "ctrlSpace": "Espaço / Enter para reiniciar",
+    "ctrlPause": "P para pausar",
+    "readyHint": "Desvie das rajadas. Sobreviva 99 segundos.",
+    "startBtn": "Iniciar",
+    "shareChallenge": "Compartilhar desafio",
+    "pausedTitle": "Pausado",
+    "resumeBtn": "Continuar",
+    "restartBtn": "Reiniciar",
+    "hitLabel": "ATINGIDO",
+    "clearedLabel": "99s CONCLUÍDOS",
+    "newBest": "NOVO RECORDE",
+    "rankLabel": "Patente",
+    "grazeLabel": "Raspão",
+    "replayNote": "Trajeto dos últimos 2 s e linha letal exibidos no radar.",
+    "retryBtn": "Jogar novamente",
+    "shareResult": "Compartilhar",
+    "switchToFree": "Modo livre",
+    "switchToDaily": "Modo diário",
+    "touchHint": "Arraste aqui ou na tela · Solte para parar",
+    "waveLabel": "Fase",
+    "goalLabel": "Meta 99 s",
+    "prefsTitle": "Preferências",
+    "themeLabel": "Tema",
+    "themeDark": "Radar escuro",
+    "themeLight": "Minimal claro",
+    "themeSystem": "Sistema",
+    "sensLabel": "Sensibilidade do toque",
+    "hapticsLabel": "Vibração ao impacto",
+    "mouseFollowLabel": "Seguir cursor do mouse",
+    "howToTitle": "Como jogar",
+    "howToControls": "**Controles:** No celular, **arraste na área inferior ou em qualquer lugar** com movimento relativo sem cobrir a nave. No PC, use **Setas / WASD** ou arraste com o mouse. Velocidade máxima igual em todos os aparelhos.",
+    "howToHitbox": "**Núcleo e raspão:** Apenas o **ponto central brilhante** sofre impacto. Passar perto sem bater conta como **Raspão**.",
+    "howToWaves": "**Fases e meta 99 s:** Rajadas evoluem entre tiros retos, **snipers com linha**, **losangos divisores** e **paredes com brecha**. Vença **99.00 s** para entrar em Overclock.",
+    "howToSeed": "**Desafio diário:** Todos enfrentam a mesma sequência pela **Semente diária**. Compartilhe o link para desafiar amigos.",
+    "otherApps": "Ver outros apps de TaiOne ↗",
+    "phase1": "Nv.1 Reto",
+    "phase2": "Nv.2 Sniper",
+    "phase3": "Nv.3 Divisão",
+    "phase4": "Nv.4 Paredes",
+    "phase5": "Nv.5 Extremo",
+    "phase6": "99s+ Overclock",
+    "rankD": "Novato (D)",
+    "rankC": "Firme (C)",
+    "rankB": "Ágil (B)",
+    "rankA": "Ás (A)",
+    "rankS": "Mestre (S)",
+    "rankSPlus": "Lenda (S+)",
+    "rank99": "Graduado (99+)",
+    "cleared99Toast": "99.00 s concluídos! Overclock ativado.",
+    "copiedToast": "Copiado para a área de transferência.",
+    "shareChallengeText": "Desvio 99 · Tente esta semente (#{seed}): aguenta 99 s?",
+    "shareResultText": "Desvio 99 (#{seed}) · {time} · {rank} · Raspão {graze}",
+    "ctrlRestart": "R para reiniciar rápido",
+    "sameSeedBtn": "Mesma semente",
+    "targetLabel": "Meta",
+    "targetBeatenToast": "Meta {time} superada!"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "appTitle": "Esquive 99",
+    "reloadBtn": "Recharger",
+    "soundLabel": "Son",
+    "pauseLabel": "Pause",
+    "modeLabel": "Mode",
+    "modeDaily": "Quotidien",
+    "modeFree": "Libre",
+    "modeSeed": "Graine",
+    "seedLabel": "Graine",
+    "bestLabel": "Record",
+    "timeLabel": "Temps",
+    "controlsLabel": "Commandes",
+    "ctrlKeyboard": "Flèches / WASD pour bouger",
+    "ctrlMouse": "Clic gauche maintenu pour glisser",
+    "ctrlSpace": "Espace / Entrée pour rejouer",
+    "ctrlPause": "P pour pause",
+    "readyHint": "Esquivez les salves. Tenez 99 secondes.",
+    "startBtn": "Démarrer",
+    "shareChallenge": "Partager le défi",
+    "pausedTitle": "Pause",
+    "resumeBtn": "Reprendre",
+    "restartBtn": "Recommencer",
+    "hitLabel": "TOUCHÉ",
+    "clearedLabel": "99 s RÉUSSIS",
+    "newBest": "RECORD",
+    "rankLabel": "Rang",
+    "grazeLabel": "Frôlement",
+    "replayNote": "Trajet des 2 dernières s et tir fatal affichés sur le radar.",
+    "retryBtn": "Rejouer",
+    "shareResult": "Partager",
+    "switchToFree": "Mode libre",
+    "switchToDaily": "Quotidien",
+    "touchHint": "Glissez ici ou sur l’écran · Relâchez pour stopper",
+    "waveLabel": "Phase",
+    "goalLabel": "Objectif 99 s",
+    "prefsTitle": "Préférences",
+    "themeLabel": "Thème",
+    "themeDark": "Radar sombre",
+    "themeLight": "Clair minimal",
+    "themeSystem": "Système",
+    "sensLabel": "Sensibilité tactile",
+    "hapticsLabel": "Vibration à l’impact",
+    "mouseFollowLabel": "Suivi direct de la souris",
+    "howToTitle": "Comment jouer",
+    "howToControls": "**Commandes :** Sur mobile, **glissez sur la zone basse ou l’écran** en déplacement relatif sans masquer le vaisseau. Sur PC, **Flèches / WASD** ou clic-glisser. Vitesse maximale identique partout.",
+    "howToHitbox": "**Noyau et frôlement :** Seul le **point central lumineux** est vulnérable. Frôler un projectile compte un **Frôlement**.",
+    "howToWaves": "**Phases et 99 s :** Salves directes, **snipers annoncés**, **losanges éclatés** et **murs troués**. Passez **99.00 s** pour l’Overclock.",
+    "howToSeed": "**Défi quotidien :** Même séquence pour tous chaque jour. Partagez le lien pour comparer vos scores.",
+    "otherApps": "Voir les autres apps de TaiOne ↗",
+    "phase1": "Niv.1 Direct",
+    "phase2": "Niv.2 Snipers",
+    "phase3": "Niv.3 Éclats",
+    "phase4": "Niv.4 Murs",
+    "phase5": "Niv.5 Extrême",
+    "phase6": "99s+ Overclock",
+    "rankD": "Débutant (D)",
+    "rankC": "Stable (C)",
+    "rankB": "Agile (B)",
+    "rankA": "As (A)",
+    "rankS": "Maître (S)",
+    "rankSPlus": "Légende (S+)",
+    "rank99": "Diplômé (99+)",
+    "cleared99Toast": "99.00 s réussis ! Mode Overclock.",
+    "copiedToast": "Copié dans le presse-papiers.",
+    "shareChallengeText": "Esquive 99 · Même graine (#{seed}) — tiendrez-vous 99 s ?",
+    "shareResultText": "Esquive 99 (#{seed}) · {time} · {rank} · Frôlement {graze}",
+    "ctrlRestart": "R pour redémarrer vite",
+    "sameSeedBtn": "Même graine",
+    "targetLabel": "Cible",
+    "targetBeatenToast": "Cible {time} battue !"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "appTitle": "Ausweich 99",
+    "reloadBtn": "Neu laden",
+    "soundLabel": "Ton",
+    "pauseLabel": "Pause",
+    "modeLabel": "Modus",
+    "modeDaily": "Täglich",
+    "modeFree": "Frei",
+    "modeSeed": "Seed",
+    "seedLabel": "Seed",
+    "bestLabel": "Bestzeit",
+    "timeLabel": "Zeit",
+    "controlsLabel": "Steuerung",
+    "ctrlKeyboard": "Pfeile / WASD zum Bewegen",
+    "ctrlMouse": "Linksklick halten & ziehen",
+    "ctrlSpace": "Leertaste / Enter für Neustart",
+    "ctrlPause": "P für Pause",
+    "readyHint": "Weiche den Salven aus. Überlebe 99 Sekunden.",
+    "startBtn": "Start",
+    "shareChallenge": "Challenge teilen",
+    "pausedTitle": "Pausiert",
+    "resumeBtn": "Weiter",
+    "restartBtn": "Neu starten",
+    "hitLabel": "TREFFER",
+    "clearedLabel": "99 s GESCHAFFT",
+    "newBest": "NEUER REKORD",
+    "rankLabel": "Rang",
+    "grazeLabel": "Streifer",
+    "replayNote": "Letzte 2 s Pfad & tödliche Flugbahn im Radar.",
+    "retryBtn": "Nochmal",
+    "shareResult": "Ergebnis teilen",
+    "switchToFree": "Freier Modus",
+    "switchToDaily": "Täglich",
+    "touchHint": "Hier oder überall ziehen · Loslassen zum Stoppen",
+    "waveLabel": "Phase",
+    "goalLabel": "99-s-Ziel",
+    "prefsTitle": "Einstellungen",
+    "themeLabel": "Design",
+    "themeDark": "Dunkles Radar",
+    "themeLight": "Hell Minimal",
+    "themeSystem": "System",
+    "sensLabel": "Touch-Empfindlichkeit",
+    "hapticsLabel": "Vibration bei Treffer",
+    "mouseFollowLabel": "Maus direkt folgen (Desktop)",
+    "howToTitle": "Spielanleitung",
+    "howToControls": "**Steuerung:** Mobil **unten oder überall relativ ziehen** (Finger verdeckt nichts). Am PC **Pfeile / WASD** oder Ziehen mit Linksklick. Gleiches Tempolimit auf allen Geräten.",
+    "howToHitbox": "**Kern & Streifer:** Nur der **helle Mittelpunkt** ist verwundbar. Knappes Ausweichen zählt als **Streifer**.",
+    "howToWaves": "**Phasen & 99 s:** Gerade Schüsse, **Scharfschützen-Linien**, **Splitter-Rauten** und **Lückenwände**. Überlebe **99.00 s** für Overclock.",
+    "howToSeed": "**Tages-Seed:** Jeden Tag dasselbe Muster für alle. Link teilen und fair vergleichen.",
+    "otherApps": "Weitere Apps von TaiOne ↗",
+    "phase1": "St.1 Direkt",
+    "phase2": "St.2 Scharfschützen",
+    "phase3": "St.3 Splitter",
+    "phase4": "St.4 Wände",
+    "phase5": "St.5 Extrem",
+    "phase6": "99s+ Overclock",
+    "rankD": "Neuling (D)",
+    "rankC": "Stabil (C)",
+    "rankB": "Flink (B)",
+    "rankA": "Ass (A)",
+    "rankS": "Meister (S)",
+    "rankSPlus": "Legende (S+)",
+    "rank99": "Absolviert (99+)",
+    "cleared99Toast": "99.00 s geschafft! Overclock aktiv.",
+    "copiedToast": "In die Zwischenablage kopiert.",
+    "shareChallengeText": "Ausweich 99 · Gleicher Seed (#{seed}) — schaffst du 99 s?",
+    "shareResultText": "Ausweich 99 (#{seed}) · {time} · {rank} · Streifer {graze}",
+    "ctrlRestart": "R für Schnellneustart",
+    "sameSeedBtn": "Gleicher Seed",
+    "targetLabel": "Ziel",
+    "targetBeatenToast": "Ziel {time} geschlagen!"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "appTitle": "Schiva 99",
+    "reloadBtn": "Ricarica",
+    "soundLabel": "Suono",
+    "pauseLabel": "Pausa",
+    "modeLabel": "Modalità",
+    "modeDaily": "Giornaliera",
+    "modeFree": "Libera",
+    "modeSeed": "Seme",
+    "seedLabel": "Seme",
+    "bestLabel": "Record",
+    "timeLabel": "Tempo",
+    "controlsLabel": "Comandi",
+    "ctrlKeyboard": "Frecce / WASD per muovere",
+    "ctrlMouse": "Tieni clic sinistro e trascina",
+    "ctrlSpace": "Spazio / Invio per riprovare",
+    "ctrlPause": "P per pausa",
+    "readyHint": "Schiva le raffiche. Resisti 99 secondi.",
+    "startBtn": "Inizia",
+    "shareChallenge": "Condividi sfida",
+    "pausedTitle": "In pausa",
+    "resumeBtn": "Riprendi",
+    "restartBtn": "Ricomincia",
+    "hitLabel": "COLPITO",
+    "clearedLabel": "99 s COMPLETATI",
+    "newBest": "NUOVO RECORD",
+    "rankLabel": "Grado",
+    "grazeLabel": "Sfioro",
+    "replayNote": "Percorso ultimi 2 s e traiettoria letale sul radar.",
+    "retryBtn": "Gioca ancora",
+    "shareResult": "Condividi",
+    "switchToFree": "Modalità libera",
+    "switchToDaily": "Giornaliera",
+    "touchHint": "Trascina qui o sullo schermo · Alza per fermare",
+    "waveLabel": "Fase",
+    "goalLabel": "Obiettivo 99 s",
+    "prefsTitle": "Preferenze",
+    "themeLabel": "Tema",
+    "themeDark": "Radar scuro",
+    "themeLight": "Chiaro minimal",
+    "themeSystem": "Sistema",
+    "sensLabel": "Sensibilità tocco",
+    "hapticsLabel": "Vibrazione all’impatto",
+    "mouseFollowLabel": "Segui cursore mouse",
+    "howToTitle": "Come giocare",
+    "howToControls": "**Comandi:** Su mobile **trascina in basso o ovunque** con movimento relativo senza coprire la nave. Su PC **Frecce / WASD** o trascinamento mouse. Velocità massima identica ovunque.",
+    "howToHitbox": "**Nucleo e sfioro:** Solo il **punto centrale luminoso** è vulnerabile. Sfiorare un proiettile aggiunge uno **Sfioro**.",
+    "howToWaves": "**Fasi e 99 s:** Colpi diretti, **cecchini con linea**, **rombi divisori** e **muri con varco**. Supera **99.00 s** per Overclock.",
+    "howToSeed": "**Sfida giornaliera:** Stessa sequenza per tutti ogni giorno. Condividi il link per sfidare gli amici.",
+    "otherApps": "Altre app di TaiOne ↗",
+    "phase1": "Lv.1 Diretto",
+    "phase2": "Lv.2 Cecchini",
+    "phase3": "Lv.3 Divisione",
+    "phase4": "Lv.4 Muri",
+    "phase5": "Lv.5 Estremo",
+    "phase6": "99s+ Overclock",
+    "rankD": "Principiante (D)",
+    "rankC": "Stabile (C)",
+    "rankB": "Agile (B)",
+    "rankA": "Asso (A)",
+    "rankS": "Maestro (S)",
+    "rankSPlus": "Leggenda (S+)",
+    "rank99": "Diplomato (99+)",
+    "cleared99Toast": "99.00 s superati! Overclock attivo.",
+    "copiedToast": "Copiato negli appunti.",
+    "shareChallengeText": "Schiva 99 · Prova questo seme (#{seed}): resisti 99 s?",
+    "shareResultText": "Schiva 99 (#{seed}) · {time} · {rank} · Sfioro {graze}",
+    "ctrlRestart": "R per riavvio rapido",
+    "sameSeedBtn": "Stesso seed",
+    "targetLabel": "Obiettivo",
+    "targetBeatenToast": "Obiettivo {time} battuto!"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "appTitle": "Уворот 99",
+    "reloadBtn": "Обновить",
+    "soundLabel": "Звук",
+    "pauseLabel": "Пауза",
+    "modeLabel": "Режим",
+    "modeDaily": "Дневной",
+    "modeFree": "Свободный",
+    "modeSeed": "Сид",
+    "seedLabel": "Сид",
+    "bestLabel": "Рекорд",
+    "timeLabel": "Время",
+    "controlsLabel": "Управление",
+    "ctrlKeyboard": "Стрелки / WASD — движение",
+    "ctrlMouse": "Зажмите ЛКМ и тяните",
+    "ctrlSpace": "Пробел / Enter — заново",
+    "ctrlPause": "P — пауза",
+    "readyHint": "Уклоняйтесь от шквала. Продержитесь 99 секунд.",
+    "startBtn": "Старт",
+    "shareChallenge": "Поделиться",
+    "pausedTitle": "Пауза",
+    "resumeBtn": "Продолжить",
+    "restartBtn": "Заново",
+    "hitLabel": "ПОПАДАНИЕ",
+    "clearedLabel": "99 с ПРОЙДЕНО",
+    "newBest": "РЕКОРД",
+    "rankLabel": "Ранг",
+    "grazeLabel": "Впритык",
+    "replayNote": "Показан путь за 2 с и линия смертельного выстрела.",
+    "retryBtn": "Ещё раз",
+    "shareResult": "Поделиться",
+    "switchToFree": "Свободный",
+    "switchToDaily": "Дневной",
+    "touchHint": "Тяните здесь или по экрану · Отпустите для стопа",
+    "waveLabel": "Фаза",
+    "goalLabel": "Цель 99 с",
+    "prefsTitle": "Настройки",
+    "themeLabel": "Тема",
+    "themeDark": "Тёмный радар",
+    "themeLight": "Светлый минимал",
+    "themeSystem": "Системная",
+    "sensLabel": "Чувствительность",
+    "hapticsLabel": "Вибрация при ударе",
+    "mouseFollowLabel": "Следовать за курсором",
+    "howToTitle": "Как играть",
+    "howToControls": "**Управление:** На телефоне **тяните внизу или в любом месте** — относительный сдвиг не закрывает корабль. На ПК — **Стрелки / WASD** или ЛКМ. Лимит скорости одинаков везде.",
+    "howToHitbox": "**Ядро и риск:** Уязвима только **яркая точка в центре**. Проход рядом с пулей засчитывает **Впритык**.",
+    "howToWaves": "**Фазы и 99 с:** Прямые пули, **снайперы с лучом**, **делящиеся ромбы** и **стены с проёмом**. Пройдите **99.00 с** для режима Оверклок.",
+    "howToSeed": "**Дневной сид:** Один и тот же порядок волн для всех каждый день. Поделитесь ссылкой с друзьями.",
+    "otherApps": "Другие приложения TaiOne ↗",
+    "phase1": "Ур.1 Прямые",
+    "phase2": "Ур.2 Снайперы",
+    "phase3": "Ур.3 Осколки",
+    "phase4": "Ур.4 Стены",
+    "phase5": "Ур.5 Предел",
+    "phase6": "99s+ Оверклок",
+    "rankD": "Новичок (D)",
+    "rankC": "Уверенный (C)",
+    "rankB": "Ловкий (B)",
+    "rankA": "Ас (A)",
+    "rankS": "Мастер (S)",
+    "rankSPlus": "Легенда (S+)",
+    "rank99": "Выпускник (99+)",
+    "cleared99Toast": "99.00 с пройдено! Включён Оверклок.",
+    "copiedToast": "Скопировано в буфер.",
+    "shareChallengeText": "Уворот 99 · Сид #{seed} — выдержишь 99 с?",
+    "shareResultText": "Уворот 99 (#{seed}) · {time} · {rank} · Впритык {graze}",
+    "ctrlRestart": "R — быстрый рестарт",
+    "sameSeedBtn": "Тот же сид",
+    "targetLabel": "Цель",
+    "targetBeatenToast": "Цель {time} побита!"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "appTitle": "Kaçış 99",
+    "reloadBtn": "Yenile",
+    "soundLabel": "Ses",
+    "pauseLabel": "Duraklat",
+    "modeLabel": "Mod",
+    "modeDaily": "Günlük",
+    "modeFree": "Serbest",
+    "modeSeed": "Tohum",
+    "seedLabel": "Tohum",
+    "bestLabel": "En İyi",
+    "timeLabel": "Süre",
+    "controlsLabel": "Kontroller",
+    "ctrlKeyboard": "Oklar / WASD ile hareket",
+    "ctrlMouse": "Sol tık basılı tutup sürükle",
+    "ctrlSpace": "Space / Enter ile tekrar",
+    "ctrlPause": "P ile duraklat",
+    "readyHint": "Mermilerden kaç. 99 saniye dayan.",
+    "startBtn": "Başla",
+    "shareChallenge": "Meydan Oku",
+    "pausedTitle": "Duraklatıldı",
+    "resumeBtn": "Devam Et",
+    "restartBtn": "Yeniden Başla",
+    "hitLabel": "VURULDU",
+    "clearedLabel": "99 sn TAMAM",
+    "newBest": "YENİ REKOR",
+    "rankLabel": "Derece",
+    "grazeLabel": "Sıyırma",
+    "replayNote": "Son 2 sn izi ve ölümcül mermi yolu radarda gösterilir.",
+    "retryBtn": "Tekrar Oyna",
+    "shareResult": "Sonucu Paylaş",
+    "switchToFree": "Serbest Mod",
+    "switchToDaily": "Günlük Mod",
+    "touchHint": "Burada veya ekranda sürükle · Bırakınca durur",
+    "waveLabel": "Aşama",
+    "goalLabel": "99 sn Hedef",
+    "prefsTitle": "Tercihler",
+    "themeLabel": "Tema",
+    "themeDark": "Koyu Radar",
+    "themeLight": "Açık Minimal",
+    "themeSystem": "Sistem",
+    "sensLabel": "Dokunma hassasiyeti",
+    "hapticsLabel": "Vuruş titreşimi",
+    "mouseFollowLabel": "Fareyi doğrudan takip et",
+    "howToTitle": "Nasıl Oynanır",
+    "howToControls": "**Kontroller:** Mobilde **alt alanda veya her yerde sürükleyin** (parmak görüşü kapatmaz). PC’de **Oklar / WASD** veya fare sürükleme. Tüm cihazlarda hız sınırı eşittir.",
+    "howToHitbox": "**Merkez ve Sıyırma:** Yalnızca ortadaki **parlak nokta** vurulabilir. Yakından geçmek **Sıyırma** sayılır.",
+    "howToWaves": "**Aşamalar ve 99 sn:** Düz mermiler, **nişangahlı keskin nişancı**, **bölünen elmaslar** ve **boşluklu duvarlar**. **99.00 sn** geçince Overclock başlar.",
+    "howToSeed": "**Günlük Tohum:** Her gün herkes aynı mermi düzeniyle yarışır. Bağlantıyı paylaşın.",
+    "otherApps": "TaiOne’ın diğer uygulamaları ↗",
+    "phase1": "Sv.1 Düz",
+    "phase2": "Sv.2 Keskin",
+    "phase3": "Sv.3 Bölünen",
+    "phase4": "Sv.4 Duvarlar",
+    "phase5": "Sv.5 Aşırı",
+    "phase6": "99s+ Overclock",
+    "rankD": "Çaylak (D)",
+    "rankC": "Dengeli (C)",
+    "rankB": "Çevik (B)",
+    "rankA": "As (A)",
+    "rankS": "Usta (S)",
+    "rankSPlus": "Efsane (S+)",
+    "rank99": "Mezun (99+)",
+    "cleared99Toast": "99.00 sn geçildi! Overclock açıldı.",
+    "copiedToast": "Panoya kopyalandı.",
+    "shareChallengeText": "Kaçış 99 · Aynı düzen (#{seed}) — 99 sn dayanabilir misin?",
+    "shareResultText": "Kaçış 99 (#{seed}) · {time} · {rank} · Sıyırma {graze}",
+    "ctrlRestart": "Hızlı yeniden başlatma: R",
+    "sameSeedBtn": "Aynı tohum",
+    "targetLabel": "Hedef",
+    "targetBeatenToast": "{time} hedefi geçildi!"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "appTitle": "مراوغة 99",
+    "reloadBtn": "إعادة تحميل",
+    "soundLabel": "الصوت",
+    "pauseLabel": "إيقاف مؤقت",
+    "modeLabel": "الوضع",
+    "modeDaily": "يومي",
+    "modeFree": "حر",
+    "modeSeed": "بذرة",
+    "seedLabel": "البذرة",
+    "bestLabel": "الأفضل",
+    "timeLabel": "الوقت",
+    "controlsLabel": "التحكم",
+    "ctrlKeyboard": "الأسهم / WASD للحركة",
+    "ctrlMouse": "اسحب بالزر الأيسر",
+    "ctrlSpace": "مسافة / Enter للإعادة",
+    "ctrlPause": "P للإيقاف المؤقت",
+    "readyHint": "راوغ القذائف الهندسية. اصمد 99 ثانية.",
+    "startBtn": "ابدأ",
+    "shareChallenge": "شارك التحدي",
+    "pausedTitle": "متوقف مؤقتاً",
+    "resumeBtn": "متابعة",
+    "restartBtn": "إعادة",
+    "hitLabel": "إصابة",
+    "clearedLabel": "اجتياز 99 ث",
+    "newBest": "رقم قياسي",
+    "rankLabel": "الرتبة",
+    "grazeLabel": "مرور قريب",
+    "replayNote": "يظهر مسار آخر ثانيتين ومسار الطلقة القاتلة على الرادار.",
+    "retryBtn": "العب مجدداً",
+    "shareResult": "شارك النتيجة",
+    "switchToFree": "الوضع الحر",
+    "switchToDaily": "التحدي اليومي",
+    "touchHint": "اسحب هنا أو في أي مكان · ارفع إصبعك للتوقف",
+    "waveLabel": "المرحلة",
+    "goalLabel": "هدف 99 ث",
+    "prefsTitle": "التفضيلات",
+    "themeLabel": "المظهر",
+    "themeDark": "رادار داكن",
+    "themeLight": "فاتح بسيط",
+    "themeSystem": "النظام",
+    "sensLabel": "حساسية اللمس",
+    "hapticsLabel": "اهتزاز عند الإصابة",
+    "mouseFollowLabel": "تتبع مؤشر الفأرة مباشرة",
+    "howToTitle": "طريقة اللعب",
+    "howToControls": "**التحكم:** على الهاتف **اسحب في اللوحة السفلية أو أي مكان** بحركة نسبية لا تحجب المركبة. على الحاسوب استخدم **الأسهم / WASD** أو السحب بالفأرة. السرعة القصوى موحدة للجميع.",
+    "howToHitbox": "**النواة والمرور القريب:** فقط **النقطة المركزية المضيئة** تتأثر بالإصابة. الاقتراب دون إصابة يُحسب **مروراً قريباً**.",
+    "howToWaves": "**المراحل وهدف 99 ث:** طلقات مستقيمة، **قناصة بخط تحذير**، **معينات منشطرة** و**جدران بفجوات**. تجاوز **99.00 ث** لبدء الوضع الفائق.",
+    "howToSeed": "**التحدي اليومي:** نفس نمط الطلقات للجميع يومياً عبر البذرة اليومية. شارك الرابط مع أصدقائك.",
+    "otherApps": "استكشف تطبيقات TaiOne الأخرى ↗",
+    "phase1": "م1 مباشر",
+    "phase2": "م2 قناصة",
+    "phase3": "م3 انشطار",
+    "phase4": "م4 جدران",
+    "phase5": "م5 أقصى",
+    "phase6": "99s+ فائق",
+    "rankD": "مبتدئ (D)",
+    "rankC": "ثابت (C)",
+    "rankB": "رشيق (B)",
+    "rankA": "بارع (A)",
+    "rankS": "خبير (S)",
+    "rankSPlus": "أسطورة (S+)",
+    "rank99": "متخرج (99+)",
+    "cleared99Toast": "تم اجتياز 99.00 ث! الوضع الفائق نشط.",
+    "copiedToast": "تم النسخ إلى الحافظة.",
+    "shareChallengeText": "مراوغة 99 · جرب نفس التحدي (#{seed}) — هل تصمد 99 ثانية؟",
+    "shareResultText": "مراوغة 99 (#{seed}) · {time} · {rank} · مرور قريب {graze}",
+    "ctrlRestart": "R لإعادة البدء بسرعة",
+    "sameSeedBtn": "نفس البذرة",
+    "targetLabel": "الهدف",
+    "targetBeatenToast": "تم تجاوز الهدف {time}!"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "appTitle": "डॉज 99",
+    "reloadBtn": "रीलोड",
+    "soundLabel": "ध्वनि",
+    "pauseLabel": "रोकें",
+    "modeLabel": "मोड",
+    "modeDaily": "दैनिक",
+    "modeFree": "फ्री",
+    "modeSeed": "सीड",
+    "seedLabel": "सीड",
+    "bestLabel": "सर्वश्रेष्ठ",
+    "timeLabel": "समय",
+    "controlsLabel": "नियंत्रण",
+    "ctrlKeyboard": "तीर / WASD से चलें",
+    "ctrlMouse": "लेफ्ट क्लिक दबाकर खींचें",
+    "ctrlSpace": "Space / Enter से रीस्टार्ट",
+    "ctrlPause": "P से रोकें",
+    "readyHint": "गोलियों से बचें और 99 सेकंड टिके रहें।",
+    "startBtn": "शुरू करें",
+    "shareChallenge": "चुनौती साझा करें",
+    "pausedTitle": "रुका हुआ",
+    "resumeBtn": "जारी रखें",
+    "restartBtn": "फिर से शुरू",
+    "hitLabel": "टक्कर",
+    "clearedLabel": "99s पूर्ण",
+    "newBest": "नया रिकॉर्ड",
+    "rankLabel": "रैंक",
+    "grazeLabel": "करीबी बचाव",
+    "replayNote": "राडार पर अंतिम 2 सेकंड का पथ और घातक रेखा दिखती है।",
+    "retryBtn": "फिर खेलें",
+    "shareResult": "परिणाम साझा करें",
+    "switchToFree": "फ्री मोड",
+    "switchToDaily": "दैनिक मोड",
+    "touchHint": "यहाँ या स्क्रीन पर खींचें · रोकने के लिए उठाएँ",
+    "waveLabel": "चरण",
+    "goalLabel": "99s लक्ष्य",
+    "prefsTitle": "प्राथमिकताएँ",
+    "themeLabel": "थीम",
+    "themeDark": "डार्क राडार",
+    "themeLight": "लाइट मिनिमल",
+    "themeSystem": "सिस्टम",
+    "sensLabel": "टच संवेदनशीलता",
+    "hapticsLabel": "टक्कर कंपन",
+    "mouseFollowLabel": "माउस सीधा अनुसरण",
+    "howToTitle": "कैसे खेलें",
+    "howToControls": "**नियंत्रण:** मोबाइल पर **नीचे के पैड या कहीं भी खींचें** ताकि उंगली दृश्य न ढके। डेस्कटॉप पर **तीर / WASD** या माउस ड्रैग। सभी उपकरणों की अधिकतम गति समान है।",
+    "howToHitbox": "**हिटबॉक्स:** केवल बीच का **चमकीला केंद्र बिंदु** टकराता है। पास से निकलना **करीबी बचाव** गिना जाता है।",
+    "howToWaves": "**चरण और 99s लक्ष्य:** सीधी गोलियाँ, **रेखा स्नाइपर**, **बँटने वाले हीरे** और **गैप दीवारें**। **99.00s** पार कर ओवरक्लॉक में जाएँ।",
+    "howToSeed": "**दैनिक सीड:** हर दिन सभी के लिए एक ही पैटर्न। लिंक साझा कर दोस्तों को चुनौती दें।",
+    "otherApps": "TaiOne के अन्य ऐप देखें ↗",
+    "phase1": "Lv.1 सीधा",
+    "phase2": "Lv.2 स्नाइपर",
+    "phase3": "Lv.3 विभाजन",
+    "phase4": "Lv.4 दीवारें",
+    "phase5": "Lv.5 चरम",
+    "phase6": "99s+ ओवरक्लॉक",
+    "rankD": "नौसिखिया (D)",
+    "rankC": "स्थिर (C)",
+    "rankB": "फुर्तीला (B)",
+    "rankA": "श्रेष्ठ (A)",
+    "rankS": "मास्टर (S)",
+    "rankSPlus": "लेजेंड (S+)",
+    "rank99": "उत्तीर्ण (99+)",
+    "cleared99Toast": "99.00s पूर्ण! ओवरक्लॉक शुरू।",
+    "copiedToast": "क्लिपबोर्ड पर कॉपी हुआ।",
+    "shareChallengeText": "डॉज 99 · इसी सीड (#{seed}) पर 99 सेकंड टिक सकते हो?",
+    "shareResultText": "डॉज 99 (#{seed}) · {time} · {rank} · बचाव {graze}",
+    "ctrlRestart": "तुरंत रीस्टार्ट के लिए R",
+    "sameSeedBtn": "वही सीड",
+    "targetLabel": "लक्ष्य",
+    "targetBeatenToast": "लक्ष्य {time} पार!"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "appTitle": "ডজ 99",
+    "reloadBtn": "রিলোড",
+    "soundLabel": "শব্দ",
+    "pauseLabel": "বিরতি",
+    "modeLabel": "মোড",
+    "modeDaily": "দৈনিক",
+    "modeFree": "ফ্রি",
+    "modeSeed": "সিড",
+    "seedLabel": "সিড",
+    "bestLabel": "সেরা",
+    "timeLabel": "সময়",
+    "controlsLabel": "নিয়ন্ত্রণ",
+    "ctrlKeyboard": "তীর / WASD দিয়ে সরান",
+    "ctrlMouse": "বাম ক্লিক ধরে টানুন",
+    "ctrlSpace": "Space / Enter দিয়ে পুনরায়",
+    "ctrlPause": "P দিয়ে বিরতি",
+    "readyHint": "গুলি এড়িয়ে ৯৯ সেকেন্ড টিকে থাকুন।",
+    "startBtn": "শুরু",
+    "shareChallenge": "চ্যালেঞ্জ শেয়ার",
+    "pausedTitle": "বিরতি",
+    "resumeBtn": "চালিয়ে যান",
+    "restartBtn": "আবার শুরু",
+    "hitLabel": "আঘাত",
+    "clearedLabel": "৯৯ সে. সম্পন্ন",
+    "newBest": "নতুন রেকর্ড",
+    "rankLabel": "র‍্যাঙ্ক",
+    "grazeLabel": "ঘেঁষে বাঁচা",
+    "replayNote": "রাডারে শেষ ২ সেকেন্ডের পথ ও ঘাতক রেখা দেখানো হয়েছে।",
+    "retryBtn": "আবার খেলুন",
+    "shareResult": "ফল শেয়ার",
+    "switchToFree": "ফ্রি মোড",
+    "switchToDaily": "দৈনিক মোড",
+    "touchHint": "এখানে বা পর্দায় টানুন · থামাতে আঙুল তুলুন",
+    "waveLabel": "ধাপ",
+    "goalLabel": "৯৯ সে. লক্ষ্য",
+    "prefsTitle": "পছন্দসমূহ",
+    "themeLabel": "থিম",
+    "themeDark": "ডার্ক রাডার",
+    "themeLight": "লাইট মিনিমাল",
+    "themeSystem": "সিস্টেম",
+    "sensLabel": "টাচ সংবেদনশীলতা",
+    "hapticsLabel": "আঘাতে কম্পন",
+    "mouseFollowLabel": "মাউস সরাসরি অনুসরণ",
+    "howToTitle": "খেলার নিয়ম",
+    "howToControls": "**নিয়ন্ত্রণ:** মোবাইলে **নিচের প্যাড বা যেকোনো জায়গায় টানুন** যাতে আঙুল দৃষ্টি না ঢাকে। পিসিতে **তীর / WASD** বা মাউস টানুন। সব ডিভাইসে সর্বোচ্চ গতি সমান।",
+    "howToHitbox": "**কেন্দ্রবিন্দু:** কেবল মাঝের **উজ্জ্বল বিন্দুটি** আঘাত পায়। খুব কাছ দিয়ে গেলে **ঘেঁষে বাঁচা** গণনা হয়।",
+    "howToWaves": "**ধাপ ও ৯৯ সেকেন্ড:** সোজা গুলি, **রেখা স্নাইপার**, **বিভক্ত হীরা** ও **ফাঁকা দেয়াল**। **99.00s** পেরোলে ওভারক্লক শুরু।",
+    "howToSeed": "**দৈনিক সিড:** প্রতিদিন সবার জন্য একই ধারা। লিংক শেয়ার করে বন্ধুদের চ্যালেঞ্জ করুন।",
+    "otherApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
+    "phase1": "Lv.1 সোজা",
+    "phase2": "Lv.2 স্নাইপার",
+    "phase3": "Lv.3 বিভাজন",
+    "phase4": "Lv.4 দেয়াল",
+    "phase5": "Lv.5 চরম",
+    "phase6": "99s+ ওভারক্লক",
+    "rankD": "নতুন (D)",
+    "rankC": "স্থির (C)",
+    "rankB": "চটপটে (B)",
+    "rankA": "দক্ষ (A)",
+    "rankS": "মাস্টার (S)",
+    "rankSPlus": "কিংবদন্তি (S+)",
+    "rank99": "উত্তীর্ণ (99+)",
+    "cleared99Toast": "99.00s সম্পন্ন! ওভারক্লক চালু।",
+    "copiedToast": "ক্লিপবোর্ডে কপি হয়েছে।",
+    "shareChallengeText": "ডজ 99 · এই সিডে (#{seed}) ৯৯ সেকেন্ড টিকতে পারবে?",
+    "shareResultText": "ডজ 99 (#{seed}) · {time} · {rank} · বাঁচা {graze}",
+    "ctrlRestart": "দ্রুত রিস্টার্ট করতে R",
+    "sameSeedBtn": "একই সিড",
+    "targetLabel": "লক্ষ্য",
+    "targetBeatenToast": "লক্ষ্য {time} অতিক্রান্ত!"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "appTitle": "Hindar 99",
+    "reloadBtn": "Muat ulang",
+    "soundLabel": "Suara",
+    "pauseLabel": "Jeda",
+    "modeLabel": "Mode",
+    "modeDaily": "Harian",
+    "modeFree": "Bebas",
+    "modeSeed": "Seed",
+    "seedLabel": "Seed",
+    "bestLabel": "Terbaik",
+    "timeLabel": "Waktu",
+    "controlsLabel": "Kontrol",
+    "ctrlKeyboard": "Panah / WASD untuk bergerak",
+    "ctrlMouse": "Tahan klik kiri & geser",
+    "ctrlSpace": "Spasi / Enter untuk ulang",
+    "ctrlPause": "P untuk jeda",
+    "readyHint": "Hindari rentetan peluru. Bertahan 99 detik.",
+    "startBtn": "Mulai",
+    "shareChallenge": "Bagikan Tantangan",
+    "pausedTitle": "Dijeda",
+    "resumeBtn": "Lanjutkan",
+    "restartBtn": "Ulangi",
+    "hitLabel": "KENA",
+    "clearedLabel": "99 DETIK LULUS",
+    "newBest": "REKOR BARU",
+    "rankLabel": "Peringkat",
+    "grazeLabel": "Serempet",
+    "replayNote": "Jejak 2 detik terakhir & lintasan peluru tampil di radar.",
+    "retryBtn": "Main Lagi",
+    "shareResult": "Bagikan Skor",
+    "switchToFree": "Mode Bebas",
+    "switchToDaily": "Mode Harian",
+    "touchHint": "Geser di sini atau layar · Angkat jari untuk berhenti",
+    "waveLabel": "Fase",
+    "goalLabel": "Target 99 dtk",
+    "prefsTitle": "Preferensi",
+    "themeLabel": "Tema",
+    "themeDark": "Radar Gelap",
+    "themeLight": "Minimal Terang",
+    "themeSystem": "Sistem",
+    "sensLabel": "Sensitivitas sentuh",
+    "hapticsLabel": "Getar saat kena",
+    "mouseFollowLabel": "Ikuti kursor mouse",
+    "howToTitle": "Cara Bermain",
+    "howToControls": "**Kontrol:** Di ponsel, **geser di area bawah atau mana saja** secara relatif agar jari tidak menutupi pesawat. Di PC, pakai **Panah / WASD** atau geser mouse. Batas kecepatan sama di semua perangkat.",
+    "howToHitbox": "**Inti & Serempet:** Hanya **titik tengah terang** yang rentan. Lewat tipis di samping peluru dihitung **Serempet**.",
+    "howToWaves": "**Fase & Target 99 dtk:** Peluru lurus, **penembak bergaris**, **belah ketupat pecah**, dan **dinding bercelah**. Tembus **99.00s** untuk Overclock.",
+    "howToSeed": "**Tantangan Harian:** Pola peluru sama untuk semua orang setiap hari. Bagikan tautan untuk adu ketahanan.",
+    "otherApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "phase1": "Lv.1 Lurus",
+    "phase2": "Lv.2 Penembak",
+    "phase3": "Lv.3 Pecah",
+    "phase4": "Lv.4 Dinding",
+    "phase5": "Lv.5 Ekstrem",
+    "phase6": "99s+ Overclock",
+    "rankD": "Pemula (D)",
+    "rankC": "Stabil (C)",
+    "rankB": "Lincah (B)",
+    "rankA": "Andal (A)",
+    "rankS": "Master (S)",
+    "rankSPlus": "Legenda (S+)",
+    "rank99": "Lulus (99+)",
+    "cleared99Toast": "99.00 dtk lulus! Overclock aktif.",
+    "copiedToast": "Disalin ke papan klip.",
+    "shareChallengeText": "Hindar 99 · Coba seed ini (#{seed}) — sanggup 99 detik?",
+    "shareResultText": "Hindar 99 (#{seed}) · {time} · {rank} · Serempet {graze}",
+    "ctrlRestart": "R untuk mulai ulang cepat",
+    "sameSeedBtn": "Seed yang sama",
+    "targetLabel": "Target",
+    "targetBeatenToast": "Target {time} terlampaui!"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "appTitle": "Né Đạn 99",
+    "reloadBtn": "Tải lại",
+    "soundLabel": "Âm thanh",
+    "pauseLabel": "Tạm dừng",
+    "modeLabel": "Chế độ",
+    "modeDaily": "Hằng ngày",
+    "modeFree": "Tự do",
+    "modeSeed": "Mã hạt",
+    "seedLabel": "Mã hạt",
+    "bestLabel": "Kỷ lục",
+    "timeLabel": "Thời gian",
+    "controlsLabel": "Điều khiển",
+    "ctrlKeyboard": "Phím mũi tên / WASD di chuyển",
+    "ctrlMouse": "Giữ chuột trái để kéo",
+    "ctrlSpace": "Space / Enter chơi lại",
+    "ctrlPause": "P tạm dừng",
+    "readyHint": "Né loạt đạn hình học. Sống sót 99 giây.",
+    "startBtn": "Bắt đầu",
+    "shareChallenge": "Chia sẻ thử thách",
+    "pausedTitle": "Tạm dừng",
+    "resumeBtn": "Tiếp tục",
+    "restartBtn": "Chơi lại",
+    "hitLabel": "TRÚNG ĐẠN",
+    "clearedLabel": "VƯỢT MỐC 99s",
+    "newBest": "KỶ LỤC MỚI",
+    "rankLabel": "Hạng",
+    "grazeLabel": "Sượt đạn",
+    "replayNote": "Đường đi 2 giây cuối & quỹ đạo đạn hiển thị trên radar.",
+    "retryBtn": "Chơi lại",
+    "shareResult": "Chia sẻ điểm",
+    "switchToFree": "Chế độ tự do",
+    "switchToDaily": "Hằng ngày",
+    "touchHint": "Vuốt tại đây hoặc màn hình · Nhấc tay để dừng",
+    "waveLabel": "Giai đoạn",
+    "goalLabel": "Mục tiêu 99s",
+    "prefsTitle": "Tùy chọn",
+    "themeLabel": "Giao diện",
+    "themeDark": "Radar tối",
+    "themeLight": "Tối giản sáng",
+    "themeSystem": "Hệ thống",
+    "sensLabel": "Độ nhạy cảm ứng",
+    "hapticsLabel": "Rung khi trúng đạn",
+    "mouseFollowLabel": "Bám trực tiếp con trỏ chuột",
+    "howToTitle": "Cách chơi",
+    "howToControls": "**Điều khiển:** Trên điện thoại, **vuốt vùng dưới hoặc bất kỳ đâu** theo độ lệch tương đối để ngón tay không che tầm nhìn. Trên máy tính dùng **Mũi tên / WASD** hoặc kéo chuột. Tốc độ tối đa công bằng trên mọi thiết bị.",
+    "howToHitbox": "**Tâm trúng & Sượt đạn:** Chỉ **điểm sáng ở giữa** mới bị trúng đạn. Né sát cạnh đạn được tính là **Sượt đạn**.",
+    "howToWaves": "**Giai đoạn & 99 giây:** Đạn thẳng, **bắn tỉa có tia ngắm**, **thoi tách mảnh** và **tường đạn có khe**. Vượt **99.00s** để vào Overclock.",
+    "howToSeed": "**Thử thách hằng ngày:** Mọi người đối mặt cùng một chuỗi đạn mỗi ngày. Chia sẻ liên kết để so tài công bằng.",
+    "otherApps": "Xem các ứng dụng khác của TaiOne ↗",
+    "phase1": "Cấp 1 Thẳng",
+    "phase2": "Cấp 2 Tỉa",
+    "phase3": "Cấp 3 Tách",
+    "phase4": "Cấp 4 Tường",
+    "phase5": "Cấp 5 Cực hạn",
+    "phase6": "99s+ Overclock",
+    "rankD": "Tập sự (D)",
+    "rankC": "Ổn định (C)",
+    "rankB": "Nhanh nhẹn (B)",
+    "rankA": "Tinh nhuệ (A)",
+    "rankS": "Cao thủ (S)",
+    "rankSPlus": "Huyền thoại (S+)",
+    "rank99": "Tốt nghiệp (99+)",
+    "cleared99Toast": "Đã vượt 99.00s! Kích hoạt Overclock.",
+    "copiedToast": "Đã sao chép vào bộ nhớ tạm.",
+    "shareChallengeText": "Né Đạn 99 · Thử mã này (#{seed}) — bạn trụ nổi 99 giây không?",
+    "shareResultText": "Né Đạn 99 (#{seed}) · {time} · {rank} · Sượt {graze}",
+    "ctrlRestart": "Phím R để chơi lại nhanh",
+    "sameSeedBtn": "Cùng seed",
+    "targetLabel": "Mục tiêu",
+    "targetBeatenToast": "Đã vượt mục tiêu {time}!"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "appTitle": "หลบกระสุน 99",
+    "reloadBtn": "โหลดใหม่",
+    "soundLabel": "เสียง",
+    "pauseLabel": "พัก",
+    "modeLabel": "โหมด",
+    "modeDaily": "รายวัน",
+    "modeFree": "อิสระ",
+    "modeSeed": "ซี้ด",
+    "seedLabel": "ซี้ด",
+    "bestLabel": "สถิติสูงสุด",
+    "timeLabel": "เวลา",
+    "controlsLabel": "การควบคุม",
+    "ctrlKeyboard": "ลูกศร / WASD เพื่อขยับ",
+    "ctrlMouse": "คลิกซ้ายค้างแล้วลาก",
+    "ctrlSpace": "Space / Enter เริ่มใหม่",
+    "ctrlPause": "P พักเกม",
+    "readyHint": "หลบห่ากระสุนเรขาคณิต อยู่รอดให้ครบ 99 วินาที",
+    "startBtn": "เริ่ม",
+    "shareChallenge": "แชร์คำท้า",
+    "pausedTitle": "พักเกม",
+    "resumeBtn": "เล่นต่อ",
+    "restartBtn": "เริ่มใหม่",
+    "hitLabel": "ถูกยิง",
+    "clearedLabel": "ผ่าน 99 วินาที",
+    "newBest": "สถิติใหม่",
+    "rankLabel": "ระดับ",
+    "grazeLabel": "เฉียด",
+    "replayNote": "แสดงเส้นทาง 2 วินาทีสุดท้ายและแนวกระสุนบนเรดาร์",
+    "retryBtn": "เล่นอีกครั้ง",
+    "shareResult": "แชร์ผล",
+    "switchToFree": "โหมดอิสระ",
+    "switchToDaily": "โหมดรายวัน",
+    "touchHint": "ลากที่นี่หรือบนจอเพื่อบังคับ · ยกนิ้วเพื่อหยุด",
+    "waveLabel": "ระยะ",
+    "goalLabel": "เป้า 99 วิ",
+    "prefsTitle": "การตั้งค่า",
+    "themeLabel": "ธีม",
+    "themeDark": "เรดาร์มืด",
+    "themeLight": "สว่างเรียบง่าย",
+    "themeSystem": "ตามระบบ",
+    "sensLabel": "ความไวสัมผัส",
+    "hapticsLabel": "สั่นเมื่อถูกยิง",
+    "mouseFollowLabel": "ตามเคอร์เซอร์เมาส์โดยตรง",
+    "howToTitle": "วิธีเล่น",
+    "howToControls": "**การควบคุม:** บนมือถือ **ลากบริเวณด้านล่างหรือที่ใดก็ได้** แบบสัมพัทธ์ นิ้วไม่บังหน้าจอ บนคอมใช้ **ลูกศร / WASD** หรือคลิกลาก ความเร็วสูงสุดเท่ากันทุกอุปกรณ์",
+    "howToHitbox": "**จุดรับความเสียหาย:** เฉพาะ **จุดสว่างตรงกลาง** เท่านั้นที่โดนยิง หลบเฉียดใกล้ ๆ จะนับเป็น **เฉียด**",
+    "howToWaves": "**ระยะและเป้า 99 วิ:** กระสุนตรง **สไนเปอร์เส้นประ** **เพชรแตกตัว** และ **กำแพงมีช่อง** ผ่าน **99.00 วินาที** เพื่อเข้าสู่ Overclock",
+    "howToSeed": "**ท้าทายรายวัน:** ทุกคนเจอกระสุนชุดเดียวกันทุกวันผ่านซี้ดรายวัน แชร์ลิงก์เพื่อแข่งกับเพื่อนได้เลย",
+    "otherApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
+    "phase1": "ระดับ 1 ตรง",
+    "phase2": "ระดับ 2 สไนเปอร์",
+    "phase3": "ระดับ 3 แตกตัว",
+    "phase4": "ระดับ 4 กำแพง",
+    "phase5": "ระดับ 5 สูงสุด",
+    "phase6": "99s+ Overclock",
+    "rankD": "มือใหม่ (D)",
+    "rankC": "มั่นคง (C)",
+    "rankB": "คล่องแคล่ว (B)",
+    "rankA": "ยอดฝีมือ (A)",
+    "rankS": "ปรมาจารย์ (S)",
+    "rankSPlus": "ตำนาน (S+)",
+    "rank99": "จบหลักสูตร (99+)",
+    "cleared99Toast": "ผ่าน 99.00 วินาที! เข้าสู่โหมด Overclock",
+    "copiedToast": "คัดลอกแล้ว",
+    "shareChallengeText": "หลบกระสุน 99 · ลองซี้ดนี้ (#{seed}) — อยู่รอดครบ 99 วิไหม?",
+    "shareResultText": "หลบกระสุน 99 (#{seed}) · {time} · {rank} · เฉียด {graze}",
+    "ctrlRestart": "กด R เพื่อเริ่มใหม่ทันที",
+    "sameSeedBtn": "เล่นซี้ดเดิม",
+    "targetLabel": "เป้าหมาย",
+    "targetBeatenToast": "ทำลายเป้า {time} แล้ว!"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+
+  // Global error escape hatch (prevents blank screen on unexpected failure)
+  function showFatal(msg) {
+    const bar = el('fatalError');
+    const txt = el('fatalMsg');
+    if (bar && txt) {
+      txt.textContent = String(msg || 'Unexpected error');
+      bar.hidden = false;
+    }
+  }
+  window.addEventListener('error', e => {
+    if (e && e.message) showFatal(e.message);
+  });
+  window.addEventListener('unhandledrejection', e => {
+    const reason = e && e.reason ? (e.reason.message || e.reason) : 'Unhandled error';
+    showFatal(reason);
+  });
+  const fatalReload = el('fatalReload');
+  if (fatalReload) {
+    fatalReload.onclick = () => {
+      try { localStorage.removeItem('archive:dodge-99:v003:' + STATE_KEY); } catch {}
+      const bar = el('fatalError');
+      if (bar) bar.hidden = true;
+      if (typeof resetEntities === 'function') {
+        gameState = 'ready';
+        resetEntities();
+        setOverlays();
+        updateHud();
+      }
+    };
+  }
+
+  // Storage (schema-versioned, try/catch guarded)
+  const LANG_KEY = 'dodge-99.language';
+  const STATE_KEY = 'dodge-99.state';
+  const SCHEMA_VERSION = 1;
+
+  function loadSavedState() {
+    const fallback = {
+      schemaVersion: SCHEMA_VERSION,
+      theme: 'dark',
+      sensitivity: 1.25,
+      sound: true,
+      haptics: true,
+      mouseFollow: false,
+      bestFree: 0,
+      bestDailyMap: {},
+      cleared99: false
+    };
+    try {
+      const raw = localStorage.getItem('archive:dodge-99:v003:' + STATE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return fallback;
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        theme: ['dark', 'light', 'system'].includes(parsed.theme) ? parsed.theme : 'dark',
+        sensitivity: [1, 1.25, 1.5].includes(Number(parsed.sensitivity)) ? Number(parsed.sensitivity) : 1.25,
+        sound: typeof parsed.sound === 'boolean' ? parsed.sound : true,
+        haptics: typeof parsed.haptics === 'boolean' ? parsed.haptics : true,
+        mouseFollow: typeof parsed.mouseFollow === 'boolean' ? parsed.mouseFollow : false,
+        bestFree: Number.isFinite(parsed.bestFree) && parsed.bestFree >= 0 ? parsed.bestFree : 0,
+        bestDailyMap: parsed.bestDailyMap && typeof parsed.bestDailyMap === 'object' ? parsed.bestDailyMap : {},
+        cleared99: Boolean(parsed.cleared99)
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  const saved = loadSavedState();
+
+  function persistState() {
+    try {
+      // Trim daily map to recent 14 keys to avoid quota growth
+      const keys = Object.keys(saved.bestDailyMap).sort();
+      while (keys.length > 14) {
+        delete saved.bestDailyMap[keys.shift()];
+      }
+      localStorage.setItem('archive:dodge-99:v003:' + STATE_KEY, JSON.stringify(saved));
+    } catch {}
+  }
+
+  // Language setup
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem('archive:dodge-99:v003:' + LANG_KEY)); } catch {}
+  el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+  function tr(key) {
+    const t = messages[currentLang()] || messages.en;
+    return t[key] || messages.en[key] || key;
+  }
+
+  // Helper: render R034 bold-highlighted instruction safely via DOM nodes
+  function renderBoldParagraph(node, text) {
+    if (!node) return;
+    node.textContent = '';
+    const parts = String(text || '').split('**');
+    parts.forEach((part, idx) => {
+      if (!part) return;
+      if (idx % 2 === 1) {
+        const strong = document.createElement('strong');
+        strong.textContent = part;
+        node.appendChild(strong);
+      } else {
+        node.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  // Theme handling
+  const themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  function effectiveTheme() {
+    if (saved.theme === 'light') return 'light';
+    if (saved.theme === 'dark') return 'dark';
+    return themeMedia && themeMedia.matches ? 'light' : 'dark';
+  }
+  function applyTheme() {
+    const mode = effectiveTheme();
+    document.documentElement.dataset.theme = mode;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', mode === 'light' ? '#f4f3ef' : '#111418');
+  }
+  if (themeMedia && themeMedia.addEventListener) {
+    themeMedia.addEventListener('change', () => {
+      if (saved.theme === 'system') applyTheme();
+    });
+  }
+
+  // Toast helper (Top Layer popover when supported, non-layout-shifting, auto-hide 1.8s)
+  let toastTimer = null;
+  function showToast(msg) {
+    const node = el('toast');
+    if (!node) return;
+    node.textContent = msg;
+    node.hidden = false;
+    if (typeof node.showPopover === 'function') {
+      try { node.showPopover(); } catch {}
+    }
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      if (typeof node.hidePopover === 'function') {
+        try { node.hidePopover(); } catch {}
+      }
+      node.hidden = true;
+    }, 1800);
+  }
+
+  // Deterministic PRNG (Mulberry32 + FNV-1a string hash)
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    let t = a >>> 0;
+    return () => {
+      t = (t + 0x6D2B79F5) >>> 0;
+      let r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function todaySeed() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}${m}${day}`;
+  }
+  function randomSeedCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+  function sanitizeSeed(raw) {
+    const cleaned = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16);
+    return cleaned || null;
+  }
+
+  // Parse URL hash parameters (#seed=..., #mode=daily|free, #target=XX.XX)
+  function parseHashParams() {
+    const raw = location.hash ? location.hash.slice(1) : '';
+    if (!raw) return {};
+    const params = new URLSearchParams(raw);
+    const seed = sanitizeSeed(params.get('seed'));
+    const mode = params.get('mode') === 'free' ? 'free' : params.get('mode') === 'daily' ? 'daily' : null;
+    const rawTarget = Number(params.get('target'));
+    const target = Number.isFinite(rawTarget) && rawTarget > 0 && rawTarget <= 9999
+      ? Math.round(rawTarget * 100) / 100
+      : null;
+    return { seed, mode, target };
+  }
+
+  // Web Audio synthesizer (strictly on-demand short tones, zero silent keep-alive audio)
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!saved.sound) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) {
+      try { audioCtx = new AC(); } catch { return null; }
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function playTone(freq, duration, type = 'sine', gainVal = 0.08, endFreq = null) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.015);
+    } catch {}
+  }
+  function sfxStart() { playTone(520, 0.08, 'triangle', 0.06, 780); }
+  function sfxGraze() { playTone(1240, 0.04, 'sine', 0.045, 1680); }
+  function sfxPhase() { playTone(380, 0.14, 'triangle', 0.06, 560); }
+  function sfxHit() { playTone(180, 0.2, 'sawtooth', 0.09, 62); }
+  function sfxClear99() {
+    playTone(523.25, 0.16, 'triangle', 0.08);
+    setTimeout(() => playTone(659.25, 0.16, 'triangle', 0.08), 80);
+    setTimeout(() => playTone(783.99, 0.24, 'triangle', 0.09), 160);
+  }
+
+  // Logical Arena Constants (identical across desktop & mobile for strict fairness)
+  const W = 400;
+  const H = 500;
+  const PLAYER_VISUAL_R = 11.5;
+  const PLAYER_HIT_R = 3.6;
+  const PLAYER_GRAZE_R = 20;
+  const MAX_SPEED = 315; // Logical units per second (shared cap across keyboard, mouse & touch)
+  const DEATH_COOLDOWN = 0.35; // Seconds before retry accepts input to prevent accidental restart
+  const TRAIL_WINDOW = 2.0; // Real-time 2.0s window for death replay across all refresh rates
+
+  const canvas = el('arena');
+  const ctx = canvas.getContext('2d');
+  const arenaWrap = el('arenaWrap');
+  const touchPad = el('touchPad');
+
+  // Game State
+  let mode = 'daily'; // 'daily' | 'free' | 'custom'
+  let activeSeed = todaySeed();
+  let gameState = 'ready'; // 'ready' | 'playing' | 'paused' | 'over'
+  let elapsed = 0;
+  let grazeCount = 0;
+  let phaseLevel = 1;
+  let reached99 = false;
+  let deathTimer = 0;
+  let challengeTarget = null;
+  let beatTarget = false;
+  let rng = mulberry32(hashSeed(activeSeed));
+
+  const player = { x: W / 2, y: H * 0.62 };
+  let trail = [];
+  let bullets = [];
+  let telegraphs = [];
+  let sparks = [];
+  let lethalInfo = null;
+
+  // Spawner timers
+  let basicAcc = 0;
+  let sniperAcc = 0;
+  let splitAcc = 0;
+  let wallAcc = 0;
+
+  // Input state
+  const keys = { up: false, down: false, left: false, right: false };
+  let activePointerId = null;
+  let lastPointerX = 0;
+  let lastPointerY = 0;
+  let dragPendingX = 0;
+  let dragPendingY = 0;
+  let mouseTarget = null;
+
+  // Expose busy guard for site.js update check
+  window.isGameBusy = () => gameState === 'playing';
+  window.count = 0;
+
+  // Initialize seed from URL hash if provided
+  const hashInit = parseHashParams();
+  if (hashInit.seed) {
+    activeSeed = hashInit.seed;
+    mode = hashInit.seed === todaySeed() ? 'daily' : (hashInit.mode || 'custom');
+  } else if (hashInit.mode === 'free') {
+    mode = 'free';
+    activeSeed = randomSeedCode();
+  }
+  if (hashInit.target) {
+    challengeTarget = hashInit.target;
+  }
+
+  function currentBest() {
+    if (mode === 'daily') return saved.bestDailyMap[todaySeed()] || 0;
+    if (mode === 'custom') return saved.bestDailyMap['S:' + activeSeed] || 0;
+    return saved.bestFree || 0;
+  }
+  function saveBestIfHigher(val) {
+    const prev = currentBest();
+    if (val > prev) {
+      if (mode === 'daily') saved.bestDailyMap[todaySeed()] = val;
+      else if (mode === 'custom') saved.bestDailyMap['S:' + activeSeed] = val;
+      else saved.bestFree = val;
+      if (val >= 99) saved.cleared99 = true;
+      persistState();
+      return true;
+    }
+    if (val >= 99 && !saved.cleared99) {
+      saved.cleared99 = true;
+      persistState();
+    }
+    return false;
+  }
+
+  function formatSec(sec) {
+    return sec.toFixed(2).padStart(5, '0') + 's';
+  }
+
+  function rankFor(sec) {
+    if (sec >= 99) return tr('rank99');
+    if (sec >= 80) return tr('rankSPlus');
+    if (sec >= 55) return tr('rankS');
+    if (sec >= 35) return tr('rankA');
+    if (sec >= 20) return tr('rankB');
+    if (sec >= 10) return tr('rankC');
+    return tr('rankD');
+  }
+
+  function phaseFor(sec) {
+    if (sec >= 99) return 6;
+    if (sec >= 70) return 5;
+    if (sec >= 48) return 4;
+    if (sec >= 30) return 3;
+    if (sec >= 15) return 2;
+    return 1;
+  }
+
+  function phaseLabel(lvl) {
+    const map = [
+      'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'phase6'
+    ];
+    return tr(map[Math.min(Math.max(lvl - 1, 0), 5)]);
+  }
+
+  function updateHud() {
+    const timeStr = formatSec(elapsed);
+    el('timeValue').textContent = timeStr;
+    const bestStr = formatSec(Math.max(currentBest(), gameState === 'playing' ? elapsed : 0));
+    el('bestValue').textContent = bestStr;
+    el('bestSide').textContent = bestStr;
+
+    const shortSeed = mode === 'daily' ? '#' + activeSeed.slice(4) : '#' + activeSeed;
+    el('seedBadge').textContent = shortSeed;
+    el('seedDisplaySide').textContent = '#' + activeSeed;
+
+    const modeName = mode === 'daily' ? tr('modeDaily') : mode === 'custom' ? tr('modeSeed') : tr('modeFree');
+    el('modeBadgeText').textContent = modeName;
+    el('readyModeInfo').textContent = challengeTarget !== null
+      ? `${modeName} · #${activeSeed} · ${tr('targetLabel')} ${formatSec(challengeTarget)}`
+      : `${modeName} · #${activeSeed}`;
+
+    el('modeDailySide').classList.toggle('active', mode === 'daily');
+    el('modeFreeSide').classList.toggle('active', mode !== 'daily');
+
+    const modeLocked = gameState === 'playing';
+    el('modeToggleMobile').disabled = modeLocked;
+    el('modeDailySide').disabled = modeLocked;
+    el('modeFreeSide').disabled = modeLocked;
+
+    const pText = phaseLabel(phaseLevel);
+    el('waveSide').textContent = pText;
+    el('waveMobile').textContent = 'Lv.' + phaseLevel;
+    el('grazeSide').textContent = String(grazeCount);
+    el('grazeMobile').textContent = String(grazeCount);
+
+    const pct = Math.min(100, Math.floor((elapsed / 99) * 100));
+    el('goalFill').style.width = pct + '%';
+    const goalBase = elapsed >= 99 ? '99s+' : pct + '%';
+    el('goalSide').textContent = challengeTarget !== null
+      ? `${goalBase} · ${tr('targetLabel')} ${formatSec(challengeTarget)}`
+      : goalBase;
+
+    el('pauseBtn').hidden = gameState !== 'playing';
+  }
+
+  function setOverlays() {
+    el('overlayReady').hidden = gameState !== 'ready';
+    el('overlayPaused').hidden = gameState !== 'paused';
+    el('overlayOver').hidden = gameState !== 'over';
+  }
+
+  function resetEntities() {
+    elapsed = 0;
+    grazeCount = 0;
+    phaseLevel = 1;
+    reached99 = false;
+    beatTarget = false;
+    deathTimer = 0;
+    player.x = W / 2;
+    player.y = H * 0.62;
+    trail = [{ x: player.x, y: player.y, t: 0 }];
+    bullets = [];
+    telegraphs = [];
+    sparks = [];
+    lethalInfo = null;
+    basicAcc = 0;
+    sniperAcc = 0;
+    splitAcc = 0;
+    wallAcc = 0;
+    dragPendingX = 0;
+    dragPendingY = 0;
+    mouseTarget = null;
+    rng = mulberry32(hashSeed(activeSeed));
+  }
+
+  function startGame(keepSeed = false) {
+    if (mode === 'free' && gameState === 'over' && !keepSeed) {
+      activeSeed = randomSeedCode();
+      challengeTarget = null;
+    }
+    resetEntities();
+    gameState = 'playing';
+    window.count = 1;
+    setOverlays();
+    updateHud();
+    sfxStart();
+  }
+
+  function pauseGame() {
+    if (gameState !== 'playing') return;
+    gameState = 'paused';
+    keys.up = keys.down = keys.left = keys.right = false;
+    activePointerId = null;
+    dragPendingX = dragPendingY = 0;
+    touchPad.classList.remove('active');
+    setOverlays();
+    updateHud();
+  }
+
+  function resumeGame() {
+    if (gameState !== 'paused') return;
+    gameState = 'playing';
+    setOverlays();
+    updateHud();
+  }
+
+  function switchMode(targetMode) {
+    if (gameState === 'playing') return;
+    challengeTarget = null;
+    if (targetMode === 'daily') {
+      mode = 'daily';
+      activeSeed = todaySeed();
+    } else {
+      mode = 'free';
+      activeSeed = randomSeedCode();
+    }
+    if (gameState === 'paused' || gameState === 'over') {
+      gameState = 'ready';
+      window.count = 0;
+    }
+    resetEntities();
+    setOverlays();
+    updateHud();
+  }
+
+  function triggerGameOver(bullet, hitX, hitY) {
+    gameState = 'over';
+    window.count = 0;
+    deathTimer = DEATH_COOLDOWN;
+    activePointerId = null;
+    dragPendingX = dragPendingY = 0;
+    touchPad.classList.remove('active');
+    lethalInfo = {
+      bx: bullet.x,
+      by: bullet.y,
+      vx: bullet.vx,
+      vy: bullet.vy,
+      r: bullet.r,
+      px: hitX,
+      py: hitY
+    };
+    const isNew = saveBestIfHigher(elapsed);
+    sfxHit();
+    if (saved.haptics && navigator.vibrate) {
+      try { navigator.vibrate(35); } catch {}
+    }
+
+    const statusNode = el('overStatus');
+    statusNode.textContent = elapsed >= 99 ? tr('clearedLabel') : tr('hitLabel');
+    statusNode.classList.toggle('cleared', elapsed >= 99);
+    el('overNewBest').hidden = !isNew;
+    el('overTime').textContent = formatSec(elapsed);
+    el('overRank').textContent = rankFor(elapsed);
+    el('overGraze').textContent = String(grazeCount);
+    el('sameSeedBtn').hidden = mode !== 'free';
+    el('switchModeOverBtn').textContent = mode === 'daily' ? tr('switchToFree') : tr('switchToDaily');
+    el('retryBtn').disabled = true;
+
+    setOverlays();
+    updateHud();
+  }
+
+  // Bullet Spawners (Deterministic via rng)
+  function spawnEdgePoint() {
+    const side = Math.floor(rng() * 4);
+    const margin = 12;
+    if (side === 0) return { x: rng() * W, y: -margin };
+    if (side === 1) return { x: W + margin, y: rng() * H };
+    if (side === 2) return { x: rng() * W, y: H + margin };
+    return { x: -margin, y: rng() * H };
+  }
+
+  function spawnBasicBullet() {
+    const p = spawnEdgePoint();
+    // Aim near player with controlled angular spread so field fills fairly
+    const aimPlayer = rng() < 0.35;
+    const tx = aimPlayer ? player.x + (rng() - 0.5) * 90 : W * (0.15 + rng() * 0.7);
+    const ty = aimPlayer ? player.y + (rng() - 0.5) * 90 : H * (0.15 + rng() * 0.7);
+    const angle = Math.atan2(ty - p.y, tx - p.x);
+    const speed = 115 + Math.min(elapsed * 2.0, 145) + rng() * 35;
+    bullets.push({
+      kind: 'dot',
+      x: p.x,
+      y: p.y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: 4.5,
+      grazed: false
+    });
+  }
+
+  function spawnSniperTelegraph() {
+    const p = spawnEdgePoint();
+    const angle = Math.atan2(player.y - p.y, player.x - p.x);
+    telegraphs.push({
+      x: p.x,
+      y: p.y,
+      angle,
+      timer: 0.72,
+      maxTimer: 0.72
+    });
+  }
+
+  function spawnSplitterBullet() {
+    const p = spawnEdgePoint();
+    const tx = W * (0.25 + rng() * 0.5);
+    const ty = H * (0.25 + rng() * 0.5);
+    const angle = Math.atan2(ty - p.y, tx - p.x);
+    const speed = 125 + Math.min(elapsed * 1.1, 70);
+    bullets.push({
+      kind: 'split',
+      x: p.x,
+      y: p.y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: 6.5,
+      fuse: 1.05 + rng() * 0.45,
+      grazed: false
+    });
+  }
+
+  function spawnGapWall() {
+    const horizontal = rng() < 0.5;
+    const fromStart = rng() < 0.5;
+    const speed = 120 + Math.min(elapsed * 0.9, 65);
+    const count = horizontal ? 9 : 11;
+    const gapIdx = 1 + Math.floor(rng() * (count - 3));
+    for (let i = 0; i < count; i++) {
+      if (i === gapIdx || i === gapIdx + 1) continue; // Guaranteed passable gap
+      if (horizontal) {
+        const x = (W / (count + 1)) * (i + 1);
+        bullets.push({
+          kind: 'wall',
+          x,
+          y: fromStart ? -10 : H + 10,
+          vx: 0,
+          vy: fromStart ? speed : -speed,
+          r: 5.5,
+          grazed: false
+        });
+      } else {
+        const y = (H / (count + 1)) * (i + 1);
+        bullets.push({
+          kind: 'wall',
+          x: fromStart ? -10 : W + 10,
+          y,
+          vx: fromStart ? speed : -speed,
+          vy: 0,
+          r: 5.5,
+          grazed: false
+        });
+      }
+    }
+  }
+
+  // Swept collision check for a single sub-step
+  function checkCollisionsAt(px, py) {
+    for (let i = 0; i < bullets.length; i++) {
+      const b = bullets[i];
+      const dx = px - b.x;
+      const dy = py - b.y;
+      const distSq = dx * dx + dy * dy;
+      const hitDist = PLAYER_HIT_R + b.r;
+      if (distSq <= hitDist * hitDist) {
+        return b;
+      }
+      if (!b.grazed) {
+        const grazeDist = PLAYER_GRAZE_R + b.r;
+        if (distSq <= grazeDist * grazeDist) {
+          b.grazed = true;
+          grazeCount++;
+          sfxGraze();
+          sparks.push({
+            x: (px + b.x) * 0.5,
+            y: (py + b.y) * 0.5,
+            life: 0.22,
+            maxLife: 0.22
+          });
+        }
+      }
+    }
+    return null;
+  }
+
+  function updateSimulation(dt) {
+    if (gameState === 'over') {
+      if (deathTimer > 0) {
+        deathTimer = Math.max(0, deathTimer - dt);
+        if (deathTimer === 0) el('retryBtn').disabled = false;
+      }
+      return;
+    }
+    if (gameState !== 'playing') return;
+
+    elapsed += dt;
+    if (challengeTarget !== null && !beatTarget && elapsed >= challengeTarget) {
+      beatTarget = true;
+      sfxClear99();
+      showToast(tr('targetBeatenToast').replace('{time}', formatSec(challengeTarget)));
+    }
+    const newPhase = phaseFor(elapsed);
+    if (newPhase !== phaseLevel) {
+      phaseLevel = newPhase;
+      if (phaseLevel === 6 && !reached99) {
+        reached99 = true;
+        sfxClear99();
+        showToast(tr('cleared99Toast'));
+      } else {
+        sfxPhase();
+      }
+    }
+
+    // Periodic 2.2s breather every 15s cycle (after 15s) to create rhythmic flow
+    const cycleMod = elapsed % 15;
+    const inBreather = elapsed > 14 && cycleMod < 2.1;
+
+    // Spawn waves
+    if (!inBreather) {
+      const basicInterval = Math.max(0.11, 0.38 - elapsed * 0.0032);
+      basicAcc += dt;
+      while (basicAcc >= basicInterval) {
+        basicAcc -= basicInterval;
+        spawnBasicBullet();
+      }
+
+      if (elapsed >= 15) {
+        const sniperInterval = Math.max(1.15, 2.5 - (elapsed - 15) * 0.018);
+        sniperAcc += dt;
+        if (sniperAcc >= sniperInterval) {
+          sniperAcc -= sniperInterval;
+          spawnSniperTelegraph();
+        }
+      }
+
+      if (elapsed >= 30) {
+        const splitInterval = Math.max(1.8, 3.6 - (elapsed - 30) * 0.025);
+        splitAcc += dt;
+        if (splitAcc >= splitInterval) {
+          splitAcc -= splitInterval;
+          spawnSplitterBullet();
+        }
+      }
+
+      if (elapsed >= 48) {
+        const wallInterval = Math.max(3.2, 5.4 - (elapsed - 48) * 0.035);
+        wallAcc += dt;
+        if (wallAcc >= wallInterval) {
+          wallAcc -= wallInterval;
+          spawnGapWall();
+        }
+      }
+    }
+
+    // Update telegraphs -> fire sniper darts
+    for (let i = telegraphs.length - 1; i >= 0; i--) {
+      const tg = telegraphs[i];
+      tg.timer -= dt;
+      if (tg.timer <= 0) {
+        const speed = 290 + Math.min(elapsed * 1.4, 110);
+        bullets.push({
+          kind: 'sniper',
+          x: tg.x,
+          y: tg.y,
+          vx: Math.cos(tg.angle) * speed,
+          vy: Math.sin(tg.angle) * speed,
+          r: 4.2,
+          angle: tg.angle,
+          grazed: false
+        });
+        telegraphs.splice(i, 1);
+      }
+    }
+
+    // Update bullets
+    const nextBullets = [];
+    for (let i = 0; i < bullets.length; i++) {
+      const b = bullets[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.kind === 'split') {
+        b.fuse -= dt;
+        if (b.fuse <= 0) {
+          const base = rng() * Math.PI * 0.5;
+          const spd = 165 + Math.min(elapsed * 1.0, 60);
+          for (let k = 0; k < 4; k++) {
+            const a = base + (k * Math.PI) / 2;
+            nextBullets.push({
+              kind: 'shard',
+              x: b.x,
+              y: b.y,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              r: 3.8,
+              grazed: false
+            });
+          }
+          continue;
+        }
+      }
+      if (b.x > -36 && b.x < W + 36 && b.y > -36 && b.y < H + 36) {
+        nextBullets.push(b);
+      }
+    }
+    bullets = nextBullets;
+
+    // Update graze sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      sparks[i].life -= dt;
+      if (sparks[i].life <= 0) sparks.splice(i, 1);
+    }
+
+    // Compute desired player displacement (Unified maxSpeed cap across all inputs)
+    const maxStep = MAX_SPEED * dt;
+    let moveX = 0;
+    let moveY = 0;
+
+    let kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    let ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+    if (kx !== 0 || ky !== 0) {
+      const len = Math.hypot(kx, ky);
+      moveX = (kx / len) * maxStep;
+      moveY = (ky / len) * maxStep;
+      dragPendingX = 0;
+      dragPendingY = 0;
+      mouseTarget = null;
+    } else if (dragPendingX !== 0 || dragPendingY !== 0) {
+      const dist = Math.hypot(dragPendingX, dragPendingY);
+      if (dist <= maxStep) {
+        moveX = dragPendingX;
+        moveY = dragPendingY;
+        dragPendingX = 0;
+        dragPendingY = 0;
+      } else {
+        const ratio = maxStep / dist;
+        moveX = dragPendingX * ratio;
+        moveY = dragPendingY * ratio;
+        dragPendingX -= moveX;
+        dragPendingY -= moveY;
+      }
+    } else if (saved.mouseFollow && mouseTarget) {
+      const dx = mouseTarget.x - player.x;
+      const dy = mouseTarget.y - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 1) {
+        const step = Math.min(dist, maxStep);
+        moveX = (dx / dist) * step;
+        moveY = (dy / dist) * step;
+      }
+    }
+
+    // Sub-stepped swept movement & collision check (prevents tunneling)
+    const totalMove = Math.hypot(moveX, moveY);
+    const steps = Math.max(1, Math.ceil(totalMove / 3));
+    const sx = moveX / steps;
+    const sy = moveY / steps;
+    const pad = PLAYER_VISUAL_R;
+
+    for (let s = 0; s < steps; s++) {
+      player.x = Math.min(W - pad, Math.max(pad, player.x + sx));
+      player.y = Math.min(H - pad, Math.max(pad, player.y + sy));
+      const hit = checkCollisionsAt(player.x, player.y);
+      if (hit) {
+        trail.push({ x: player.x, y: player.y, t: elapsed });
+        triggerGameOver(hit, player.x, player.y);
+        return;
+      }
+    }
+
+    trail.push({ x: player.x, y: player.y, t: elapsed });
+    while (trail.length > 1 && elapsed - trail[0].t > TRAIL_WINDOW) {
+      trail.shift();
+    }
+
+    updateHud();
+  }
+
+  // Rendering (Crisp DPR canvas, geometric radar aesthetics)
+  function palette() {
+    const light = effectiveTheme() === 'light';
+    return light ? {
+      bg: '#faf9f5',
+      grid: 'rgba(30, 37, 34, 0.08)',
+      ring: 'rgba(30, 37, 34, 0.11)',
+      borderOverclock: '#0f766e',
+      playerShell: '#1e2522',
+      playerFill: '#faf9f5',
+      playerCore: '#0f766e',
+      grazeRing: 'rgba(15, 118, 110, 0.22)',
+      dot: '#d9383a',
+      sniper: '#b91c1c',
+      sniperLine: 'rgba(217, 56, 58, 0.45)',
+      split: '#d97706',
+      shard: '#ea580c',
+      wall: '#4f46e5',
+      spark: '#0f766e',
+      trail: 'rgba(15, 118, 110, 0.72)'
+    } : {
+      bg: '#14181e',
+      grid: 'rgba(237, 241, 245, 0.055)',
+      ring: 'rgba(237, 241, 245, 0.085)',
+      borderOverclock: '#2dd4bf',
+      playerShell: '#edf1f5',
+      playerFill: '#14181e',
+      playerCore: '#38bdf8',
+      grazeRing: 'rgba(56, 189, 248, 0.22)',
+      dot: '#f43f5e',
+      sniper: '#fb7185',
+      sniperLine: 'rgba(244, 63, 94, 0.5)',
+      split: '#f59e0b',
+      shard: '#fbbf24',
+      wall: '#a78bfa',
+      spark: '#e0f2fe',
+      trail: 'rgba(56, 189, 248, 0.78)'
+    };
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(W * dpr);
+    const targetH = Math.round(H * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function render() {
+    resizeCanvas();
+    const p = palette();
+
+    // Background
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Minimalist radar crosshair & concentric range rings
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H);
+    ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = p.ring;
+    for (const r of [75, 150, 225]) {
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Overclock 99s+ inner frame highlight
+    if (reached99) {
+      ctx.strokeStyle = p.borderOverclock;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(2, 2, W - 4, H - 4);
+    }
+
+    // Sniper telegraphs (dashed warning lines)
+    for (let i = 0; i < telegraphs.length; i++) {
+      const tg = telegraphs[i];
+      const progress = 1 - tg.timer / tg.maxTimer;
+      ctx.save();
+      ctx.strokeStyle = p.sniperLine;
+      ctx.lineWidth = 1 + progress * 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(tg.x, tg.y);
+      ctx.lineTo(tg.x + Math.cos(tg.angle) * 650, tg.y + Math.sin(tg.angle) * 650);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Last-2s death replay trail (only shown on game over)
+    if (gameState === 'over' && trail.length > 1) {
+      ctx.save();
+      ctx.lineWidth = 2;
+      for (let i = 1; i < trail.length; i++) {
+        const age = Math.max(0, elapsed - trail[i].t);
+        const alpha = Math.max(0.08, (1 - age / TRAIL_WINDOW) * 0.85);
+        ctx.strokeStyle = effectiveTheme() === 'light'
+          ? `rgba(15, 118, 110, ${alpha.toFixed(2)})`
+          : `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
+        ctx.lineTo(trail[i].x, trail[i].y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Bullets
+    for (let i = 0; i < bullets.length; i++) {
+      const b = bullets[i];
+      if (b.kind === 'dot' || b.kind === 'shard') {
+        ctx.fillStyle = b.kind === 'dot' ? p.dot : p.shard;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (b.kind === 'sniper') {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.angle);
+        ctx.fillStyle = p.sniper;
+        ctx.beginPath();
+        ctx.moveTo(9, 0);
+        ctx.lineTo(-7, 4.5);
+        ctx.lineTo(-4, 0);
+        ctx.lineTo(-7, -4.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else if (b.kind === 'split') {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.strokeStyle = p.split;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -b.r - 1);
+        ctx.lineTo(b.r + 1, 0);
+        ctx.lineTo(0, b.r + 1);
+        ctx.lineTo(-b.r - 1, 0);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      } else if (b.kind === 'wall') {
+        ctx.fillStyle = p.wall;
+        ctx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+      }
+    }
+
+    // Graze sparks
+    for (let i = 0; i < sparks.length; i++) {
+      const sp = sparks[i];
+      const a = sp.life / sp.maxLife;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = p.spark;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 4 + (1 - a) * 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Player craft (diamond shell + crisp central hitbox core)
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.strokeStyle = p.grazeRing;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, PLAYER_GRAZE_R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = p.playerFill;
+    ctx.strokeStyle = p.playerShell;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -PLAYER_VISUAL_R);
+    ctx.lineTo(PLAYER_VISUAL_R * 0.88, 0);
+    ctx.lineTo(0, PLAYER_VISUAL_R);
+    ctx.lineTo(-PLAYER_VISUAL_R * 0.88, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = gameState === 'over' ? p.dot : p.playerCore;
+    ctx.beginPath();
+    ctx.arc(0, 0, PLAYER_HIT_R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Lethal bullet trajectory highlight on game over
+    if (gameState === 'over' && lethalInfo) {
+      ctx.save();
+      const speed = Math.hypot(lethalInfo.vx, lethalInfo.vy) || 1;
+      const ux = lethalInfo.vx / speed;
+      const uy = lethalInfo.vy / speed;
+      ctx.strokeStyle = p.dot;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(lethalInfo.bx - ux * 110, lethalInfo.by - uy * 110);
+      ctx.lineTo(lethalInfo.bx + ux * 55, lethalInfo.by + uy * 55);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(lethalInfo.px, lethalInfo.py, 15, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Main 60fps loop with dt clamp (prevents tab-switch tunneling)
+  let lastFrame = performance.now();
+  function loop(now) {
+    const dt = Math.min(Math.max((now - lastFrame) / 1000, 0), 0.05);
+    lastFrame = now;
+    updateSimulation(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // Pointer Controls: Unified Relative Drag (Touch + Mouse Left-Click)
+  function beginDrag(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (gameState === 'ready' && e.currentTarget === touchPad) {
+      startGame();
+    }
+    if (gameState !== 'playing') return;
+    if (activePointerId !== null) return;
+    activePointerId = e.pointerId;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    touchPad.classList.add('active');
+    if (e.cancelable) e.preventDefault();
+  }
+
+  arenaWrap.addEventListener('pointerdown', beginDrag);
+  touchPad.addEventListener('pointerdown', beginDrag);
+
+  window.addEventListener('pointermove', e => {
+    if (gameState !== 'playing') return;
+    if (activePointerId === e.pointerId) {
+      const rect = arenaWrap.getBoundingClientRect();
+      const scale = rect.width > 0 ? W / rect.width : 1;
+      const dx = (e.clientX - lastPointerX) * scale * saved.sensitivity;
+      const dy = (e.clientY - lastPointerY) * scale * saved.sensitivity;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      dragPendingX += dx;
+      dragPendingY += dy;
+    } else if (e.pointerType === 'mouse' && saved.mouseFollow) {
+      const rect = arenaWrap.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const lx = Math.min(W, Math.max(0, ((e.clientX - rect.left) / rect.width) * W));
+        const ly = Math.min(H, Math.max(0, ((e.clientY - rect.top) / rect.height) * H));
+        mouseTarget = { x: lx, y: ly };
+      }
+    }
+  }, { passive: true });
+
+  function endDrag(e) {
+    if (activePointerId === e.pointerId) {
+      activePointerId = null;
+      dragPendingX = 0;
+      dragPendingY = 0;
+      touchPad.classList.remove('active');
+    }
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // Prevent iOS Safari scroll/zoom interference inside play/touch zones
+  for (const zone of [arenaWrap, touchPad]) {
+    zone.addEventListener('touchstart', e => {
+      if (gameState === 'playing' && e.cancelable) e.preventDefault();
+    }, { passive: false });
+  }
+
+  // Keyboard Controls
+  window.addEventListener('keydown', e => {
+    if (dialog.open) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { keys.up = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
+    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.down = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; mouseTarget = null; if (gameState === 'playing') e.preventDefault(); }
+    else if (e.key === ' ' || e.key === 'Enter') {
+      if (gameState === 'ready') { e.preventDefault(); startGame(); }
+      else if (gameState === 'over' && deathTimer <= 0) { e.preventDefault(); startGame(); }
+      else if (gameState === 'paused') { e.preventDefault(); resumeGame(); }
+    } else if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (gameState === 'playing' || gameState === 'paused' || (gameState === 'over' && deathTimer <= 0)) {
+        e.preventDefault();
+        startGame();
+      }
+    } else if (e.key === 'p' || e.key === 'P') {
+      if (gameState === 'playing') pauseGame();
+      else if (gameState === 'paused') resumeGame();
+    } else if (e.key === 'Escape') {
+      if (gameState === 'playing') pauseGame();
+    } else if (e.key === '?') {
+      pauseGame();
+      dialog.showModal();
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+  });
+
+  // Auto-pause on tab switch or window blur
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && gameState === 'playing') pauseGame();
+  });
+  window.addEventListener('blur', () => {
+    if (gameState === 'playing') pauseGame();
+  });
+
+  // Share (R053: high-motivation home challenge & result report)
+  function buildShareUrl(includeScore = false) {
+    const base = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/dodge-99/'
+      : location.origin + location.pathname;
+    const seedPart = `seed=${encodeURIComponent(activeSeed)}`;
+    if (includeScore && elapsed > 0) {
+      return `${base}#${seedPart}&target=${elapsed.toFixed(2)}`;
+    }
+    return `${base}#${seedPart}`;
+  }
+
+  async function sharePayload(includeScore) {
+    const url = buildShareUrl(includeScore);
+    const title = tr('appTitle');
+    const text = includeScore
+      ? tr('shareResultText')
+          .replace('{time}', formatSec(elapsed))
+          .replace('{rank}', rankFor(elapsed))
+          .replace('{graze}', String(grazeCount))
+          .replace('{seed}', activeSeed)
+      : tr('shareChallengeText').replace('{seed}', activeSeed);
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const combined = `${text}\n${url}`;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(combined);
+        showToast(tr('copiedToast'));
+        return;
+      }
+    } catch {}
+    // Fallback textarea copy
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = combined;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(tr('copiedToast'));
+    } catch {
+      showToast(url);
+    }
+  }
+
+  // Sound toggle UI
+  function syncSoundButton() {
+    const btn = el('soundToggle');
+    btn.setAttribute('aria-pressed', String(saved.sound));
+    btn.querySelector('.icon-sound-on').hidden = !saved.sound;
+    btn.querySelector('.icon-sound-off').hidden = saved.sound;
+  }
+
+  // Translate all UI strings
+  function translate() {
+    const code = currentLang();
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.appTitle || 'Dodge 99';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+
+    for (const id of ['language', 'help', 'close']) {
+      el(id).setAttribute('aria-label', t[id]);
+    }
+    el('soundToggle').setAttribute('aria-label', t.soundLabel);
+    el('pauseBtn').setAttribute('aria-label', t.pauseLabel);
+    el('modeToggleMobile').setAttribute('aria-label', t.modeLabel);
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key]) node.textContent = t[key];
+    }
+
+    renderBoldParagraph(el('howToControls'), t.howToControls);
+    renderBoldParagraph(el('howToHitbox'), t.howToHitbox);
+    renderBoldParagraph(el('howToWaves'), t.howToWaves);
+    renderBoldParagraph(el('howToSeed'), t.howToSeed);
+
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'dodge-99', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+
+    updateHud();
+    if (gameState === 'over') {
+      el('overStatus').textContent = elapsed >= 99 ? tr('clearedLabel') : tr('hitLabel');
+      el('overRank').textContent = rankFor(elapsed);
+      el('switchModeOverBtn').textContent = mode === 'daily' ? tr('switchToFree') : tr('switchToDaily');
+    }
+  }
+
+  // Wire controls
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem('archive:dodge-99:v003:' + LANG_KEY, choice);
+      else localStorage.removeItem('archive:dodge-99:v003:' + LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  el('help').onclick = () => {
+    pauseGame();
+    dialog.showModal();
+  };
+  el('soundToggle').onclick = () => {
+    saved.sound = !saved.sound;
+    persistState();
+    syncSoundButton();
+    if (saved.sound) sfxGraze();
+  };
+
+  el('startBtn').onclick = () => startGame();
+  el('retryBtn').onclick = () => { if (deathTimer <= 0) startGame(); };
+  el('sameSeedBtn').onclick = () => { if (deathTimer <= 0) startGame(true); };
+  el('pauseBtn').onclick = pauseGame;
+  el('resumeBtn').onclick = resumeGame;
+  el('restartPausedBtn').onclick = () => startGame();
+
+  el('modeDailySide').onclick = () => switchMode('daily');
+  el('modeFreeSide').onclick = () => switchMode('free');
+  el('modeToggleMobile').onclick = () => switchMode(mode === 'daily' ? 'free' : 'daily');
+  el('switchModeOverBtn').onclick = () => switchMode(mode === 'daily' ? 'free' : 'daily');
+
+  el('shareHomeBtn').onclick = () => sharePayload(false);
+  el('shareResultBtn').onclick = () => sharePayload(true);
+
+  // Preferences inside Help dialog
+  const themeSelect = el('themeSelect');
+  const sensSelect = el('sensSelect');
+  const hapticsToggle = el('hapticsToggle');
+  const mouseFollowToggle = el('mouseFollowToggle');
+
+  themeSelect.value = saved.theme;
+  sensSelect.value = String(saved.sensitivity);
+  hapticsToggle.checked = saved.haptics;
+  mouseFollowToggle.checked = saved.mouseFollow;
+
+  themeSelect.onchange = () => {
+    saved.theme = themeSelect.value;
+    persistState();
+    applyTheme();
+  };
+  sensSelect.onchange = () => {
+    saved.sensitivity = Number(sensSelect.value) || 1.25;
+    persistState();
+  };
+  hapticsToggle.onchange = () => {
+    saved.haptics = hapticsToggle.checked;
+    persistState();
+  };
+  mouseFollowToggle.onchange = () => {
+    saved.mouseFollow = mouseFollowToggle.checked;
+    persistState();
+  };
+
+  // Boot
+  applyTheme();
+  syncSoundButton();
+  translate();
+  setOverlays();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'dodge-99-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
