@@ -100,7 +100,8 @@ const messages = {
     "ctrlRestart": "R to quick restart",
     "sameSeedBtn": "Same Seed",
     "targetLabel": "Target",
-    "targetBeatenToast": "Target {time} beaten!"
+    "targetBeatenToast": "Target {time} beaten!",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -201,7 +202,8 @@ const messages = {
     "ctrlRestart": "R 鍵一鍵重開",
     "sameSeedBtn": "重打同種子",
     "targetLabel": "目標",
-    "targetBeatenToast": "已超越挑戰目標 {time}！"
+    "targetBeatenToast": "已超越挑戰目標 {time}！",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -302,7 +304,8 @@ const messages = {
     "ctrlRestart": "R 键一键重开",
     "sameSeedBtn": "重打同种子",
     "targetLabel": "目标",
-    "targetBeatenToast": "已超越挑战目标 {time}！"
+    "targetBeatenToast": "已超越挑战目标 {time}！",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -403,7 +406,8 @@ const messages = {
     "ctrlRestart": "R キーで即リスタート",
     "sameSeedBtn": "同じシードで再戦",
     "targetLabel": "目標",
-    "targetBeatenToast": "目標 {time} を突破！"
+    "targetBeatenToast": "目標 {time} を突破！",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -504,7 +508,8 @@ const messages = {
     "ctrlRestart": "R 키로 즉시 재시작",
     "sameSeedBtn": "같은 시드 재도전",
     "targetLabel": "목표",
-    "targetBeatenToast": "목표 {time} 돌파!"
+    "targetBeatenToast": "목표 {time} 돌파!",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -605,7 +610,8 @@ const messages = {
     "ctrlRestart": "R para reinicio rápido",
     "sameSeedBtn": "Misma semilla",
     "targetLabel": "Meta",
-    "targetBeatenToast": "¡Meta {time} superada!"
+    "targetBeatenToast": "¡Meta {time} superada!",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -706,7 +712,8 @@ const messages = {
     "ctrlRestart": "R para reiniciar rápido",
     "sameSeedBtn": "Mesma semente",
     "targetLabel": "Meta",
-    "targetBeatenToast": "Meta {time} superada!"
+    "targetBeatenToast": "Meta {time} superada!",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -807,7 +814,8 @@ const messages = {
     "ctrlRestart": "R pour redémarrer vite",
     "sameSeedBtn": "Même graine",
     "targetLabel": "Cible",
-    "targetBeatenToast": "Cible {time} battue !"
+    "targetBeatenToast": "Cible {time} battue !",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -908,7 +916,8 @@ const messages = {
     "ctrlRestart": "R für Schnellneustart",
     "sameSeedBtn": "Gleicher Seed",
     "targetLabel": "Ziel",
-    "targetBeatenToast": "Ziel {time} geschlagen!"
+    "targetBeatenToast": "Ziel {time} geschlagen!",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -1009,7 +1018,8 @@ const messages = {
     "ctrlRestart": "R per riavvio rapido",
     "sameSeedBtn": "Stesso seed",
     "targetLabel": "Obiettivo",
-    "targetBeatenToast": "Obiettivo {time} battuto!"
+    "targetBeatenToast": "Obiettivo {time} battuto!",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -1110,7 +1120,8 @@ const messages = {
     "ctrlRestart": "R — быстрый рестарт",
     "sameSeedBtn": "Тот же сид",
     "targetLabel": "Цель",
-    "targetBeatenToast": "Цель {time} побита!"
+    "targetBeatenToast": "Цель {time} побита!",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -1211,7 +1222,8 @@ const messages = {
     "ctrlRestart": "Hızlı yeniden başlatma: R",
     "sameSeedBtn": "Aynı tohum",
     "targetLabel": "Hedef",
-    "targetBeatenToast": "{time} hedefi geçildi!"
+    "targetBeatenToast": "{time} hedefi geçildi!",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1312,7 +1324,8 @@ const messages = {
     "ctrlRestart": "R لإعادة البدء بسرعة",
     "sameSeedBtn": "نفس البذرة",
     "targetLabel": "الهدف",
-    "targetBeatenToast": "تم تجاوز الهدف {time}!"
+    "targetBeatenToast": "تم تجاوز الهدف {time}!",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1413,7 +1426,8 @@ const messages = {
     "ctrlRestart": "तुरंत रीस्टार्ट के लिए R",
     "sameSeedBtn": "वही सीड",
     "targetLabel": "लक्ष्य",
-    "targetBeatenToast": "लक्ष्य {time} पार!"
+    "targetBeatenToast": "लक्ष्य {time} पार!",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1514,7 +1528,8 @@ const messages = {
     "ctrlRestart": "দ্রুত রিস্টার্ট করতে R",
     "sameSeedBtn": "একই সিড",
     "targetLabel": "লক্ষ্য",
-    "targetBeatenToast": "লক্ষ্য {time} অতিক্রান্ত!"
+    "targetBeatenToast": "লক্ষ্য {time} অতিক্রান্ত!",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1615,7 +1630,8 @@ const messages = {
     "ctrlRestart": "R untuk mulai ulang cepat",
     "sameSeedBtn": "Seed yang sama",
     "targetLabel": "Target",
-    "targetBeatenToast": "Target {time} terlampaui!"
+    "targetBeatenToast": "Target {time} terlampaui!",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1716,7 +1732,8 @@ const messages = {
     "ctrlRestart": "Phím R để chơi lại nhanh",
     "sameSeedBtn": "Cùng seed",
     "targetLabel": "Mục tiêu",
-    "targetBeatenToast": "Đã vượt mục tiêu {time}!"
+    "targetBeatenToast": "Đã vượt mục tiêu {time}!",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1817,7 +1834,8 @@ const messages = {
     "ctrlRestart": "กด R เพื่อเริ่มใหม่ทันที",
     "sameSeedBtn": "เล่นซี้ดเดิม",
     "targetLabel": "เป้าหมาย",
-    "targetBeatenToast": "ทำลายเป้า {time} แล้ว!"
+    "targetBeatenToast": "ทำลายเป้า {time} แล้ว!",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
